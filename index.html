@@ -316,7 +316,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261214192118";
+window.BUILD = "20261214200208";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -1269,7 +1269,7 @@ function EditSheet({ initial, people, onClose, onSave, onDelete }) {
 /* =========================================================================
    הגדרות (כמו אפליקציית ההגדרות)
    ========================================================================= */
-function SettingsTab({ people, settings, onHour, onRemind, profile, onProfile, onImport, onEdit, onLogout, email }) {
+function SettingsTab({ people, settings, onHour, onRemind, onWeekly, profile, onProfile, onImport, onEdit, onLogout, email }) {
   const [theme, setThemeS] = useState(() => { try { return localStorage.getItem("bd-theme") || "auto"; } catch { return "auto"; } });
   const setTheme = (v) => { setThemeS(v); window.__applyTheme(v); };
   const [showRemind, setShowRemind] = useState(false), [custom, setCustom] = useState("");
@@ -1342,6 +1342,11 @@ function SettingsTab({ people, settings, onHour, onRemind, profile, onProfile, o
           <select value={settings.notify_hour ?? 9} onChange={(e) => onHour(+e.target.value)} className="plain-select end">
             {Array.from({ length: 17 }, (_, i) => i + 6).map((h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}
           </select>
+        </div>
+        <div className="row row-ic">
+          <span className="sq" style={{ background: "var(--teal)" }}><Ico n="calendar" size={17} stroke={2.2} /></span>
+          <span className="row-main"><span className="row-title">סיכום שבועי</span><span className="row-sub">בימי ראשון, מי חוגג השבוע</span></span>
+          <Switch on={settings.weekly_summary !== false} onChange={(v) => onWeekly(v)} />
         </div>
         <Row icon="bell" iconBg="var(--orange)" title="תזכורת מראש" value={remindSummary(rdays)} chevron onClick={() => setShowRemind(true)} />
         {push === "on" && <Row icon="check" iconBg="var(--green)" title="שליחת התראת בדיקה" onClick={busy ? null : test} tint="var(--blue)" />}
@@ -1537,7 +1542,7 @@ function App({ userId, email }) {
   };
   const saveSettings = async (patch) => {
     const next = { ...settings, ...patch };
-    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour, remind_days: next.remind_days || [7, 1, 0] });
+    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour, remind_days: next.remind_days || [7, 1, 0], weekly_summary: next.weekly_summary !== false });
     if (error) return alert(error.message);
     setSettings(next);
   };
@@ -1569,7 +1574,7 @@ function App({ userId, email }) {
           {tab === "calendar" && <CalendarTab people={people} onOpen={open} />}
           {tab === "tree" && <TreeTab people={people} onOpen={open} />}
           {tab === "gifts" && <GiftsTab people={people} gifts={gifts} settings={settings} onBudget={(v) => saveSettings({ yearly_budget: v })} onOpen={open} />}
-          {tab === "settings" && <SettingsTab people={people} settings={settings} email={email} onHour={(h) => saveSettings({ notify_hour: h })} onRemind={(d) => saveSettings({ remind_days: d })} profile={profile} onProfile={saveProfile} onImport={importData} onEdit={edit} onLogout={() => sb.auth.signOut()} />}
+          {tab === "settings" && <SettingsTab people={people} settings={settings} email={email} onHour={(h) => saveSettings({ notify_hour: h })} onRemind={(d) => saveSettings({ remind_days: d })} onWeekly={(v) => saveSettings({ weekly_summary: v })} profile={profile} onProfile={saveProfile} onImport={importData} onEdit={edit} onLogout={() => sb.auth.signOut()} />}
         </div>
       </main>
 
