@@ -330,7 +330,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261215010240";
+window.BUILD = "20261215010601";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -373,7 +373,7 @@ const toRow = (p) => ({
 });
 
 const { useState, useEffect, useMemo, useRef } = React;
-let DATE_BASIS = "per";
+let DATE_BASIS = "hebrew";
 const isHeb = (p) => DATE_BASIS === "hebrew" ? true : DATE_BASIS === "gregorian" ? false : !!p.celebrateHebrew;
 
 /* ---------- קבועים ---------- */
@@ -1424,8 +1424,8 @@ function SettingsTab({ people, settings, onHour, onRemind, onWeekly, onBasis, pr
         {profile.path && <Row title="הסרת התמונה" danger onClick={() => onProfile({ photo: { remove: true } })} />}
       </Section>
 
-      <Section title="ספירה ומיון" footer={basis === "per" ? "כל אדם לפי מה שהוגדר בכרטיס שלו." : basis === "hebrew" ? "הספירה לאחור, המיון והתזכורות של כולם לפי התאריך העברי." : "הספירה לאחור, המיון והתזכורות של כולם לפי התאריך הלועזי."}>
-        <div className="row"><Segmented value={basis} onChange={onBasis} options={[["per", "לפי כל אדם"], ["hebrew", "עברי"], ["gregorian", "לועזי"]]} /></div>
+      <Section title="ספירה" footer="הספירה לאחור, המיון והתזכורות של כולם לפי התאריך העברי.">
+        <div className="row"><span>לפי התאריך העברי</span></div>
       </Section>
 
       <Section title="מראה" footer="הבחירה נשמרת במכשיר הזה ומשפיעה על כל האפליקציה מיד.">
@@ -1654,12 +1654,12 @@ function App({ userId, email }) {
   };
   const saveSettings = async (patch) => {
     const next = { ...settings, ...patch };
-    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour, remind_days: next.remind_days || [7, 1, 0], weekly_summary: next.weekly_summary !== false, date_basis: next.date_basis || "per" });
+    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour, remind_days: next.remind_days || [7, 1, 0], weekly_summary: next.weekly_summary !== false, date_basis: "hebrew" });
     if (error) return alert(error.message);
     setSettings(next);
   };
   const edit = (p) => { setDetailId(null); setEditing(p || null); };
-  DATE_BASIS = settings.date_basis || "per";
+  DATE_BASIS = "hebrew";
   ICS_PREF = { days: settings.remind_days && settings.remind_days.length ? settings.remind_days : [7, 0], hour: settings.notify_hour ?? 9 };
   const T = TABS.find((t) => t.id === tab);
   const idx = TABS.findIndex((t) => t.id === tab);
