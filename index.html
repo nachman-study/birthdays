@@ -323,60 +323,138 @@ function UpcomingBanner({ people, onOpen }) {
 }
 
 /* ---------- עץ משפחה ---------- */
-function TreeNode({ person, people, byId, rendered, onOpen }) {
+const kidsOf = (ids, people) => people
+  .filter((c) => (c.parentIds || []).some((pid) => ids.includes(pid)))
+  .sort((a, b) => a.birthDate.localeCompare(b.birthDate));
+
+function countDesc(ids, people, seen = new Set()) {
+  let n = 0;
+  for (const k of kidsOf(ids, people)) {
+    if (seen.has(k.id)) continue; seen.add(k.id); n++;
+    n += countDesc([k.id, k.spouseId].filter(Boolean), people, seen);
+  }
+  return n;
+}
+
+/* זוג / אדם בראש ענף */
+function CoupleCard({ p, spouse, onOpen, kids, desc, depth }) {
+  const f = FAMILIES[p.family] || FAMILIES.shtauber;
+  const big = depth === 0;
+  const Person = ({ x }) => {
+    const fx = FAMILIES[x.family] || FAMILIES.shtauber;
+    const i = birthdayInfo(x.birthDate);
+    return (
+      <button onClick={() => onOpen(x)} className="flex-1 min-w-0 flex flex-col items-center text-center group">
+        <div className={`rounded-full p-[3px] bg-gradient-to-br ${fx.grad} shadow-md group-active:scale-95 transition`}>
+          <div className="rounded-full bg-white p-[2px]"><Avatar p={x} size={big ? "w-20 h-20 text-3xl" : "w-14 h-14 text-xl"} /></div>
+        </div>
+        <div className={`mt-2 font-bold leading-tight truncate max-w-full ${big ? "text-[17px]" : "text-[15px]"}`}>{x.firstName}</div>
+        <div className="text-[12px] text-neutral-500">{x.lastName} · {i.age}</div>
+        <div className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium ${i.days <= 7 ? "bg-amber-100 text-amber-700" : "bg-neutral-100 text-neutral-500"}`}>
+          <Cake className="w-3 h-3" />{i.days === 0 ? "היום!" : `${i.days} ימים`}
+        </div>
+      </button>
+    );
+  };
+  const cross = spouse && spouse.family !== p.family;
+  return (
+    <div className={`relative bg-white rounded-[28px] shadow-soft border ${f.border} ${big ? "p-5" : "p-4"} overflow-hidden`}>
+      <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l ${spouse ? `${FAMILIES[p.family].grad.split(" ")[0]} ${(FAMILIES[spouse.family] || f).grad.split(" ")[1]}` : f.grad}`} />
+      <div className="flex items-start gap-2">
+        <Person x={p} />
+        {spouse && <>
+          <div className={`shrink-0 ${big ? "mt-8" : "mt-5"} w-9 h-9 rounded-full bg-rose-50 grid place-items-center ring-4 ring-white shadow-sm`}>
+            <Heart className="w-4 h-4 text-rose-500" fill="currentColor" />
+          </div>
+          <Person x={spouse} />
+        </>}
+      </div>
+      {(cross || kids > 0) && (
+        <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+          {cross && <Chip className="bg-gradient-to-l from-st-50 to-ss-50 text-neutral-700 ring-neutral-200"><Heart className="w-3 h-3 text-rose-500" fill="currentColor" />החיבור בין שטאובר לששון</Chip>}
+          {kids > 0 && <Chip className="bg-neutral-50 text-neutral-600 ring-neutral-200"><Users className="w-3 h-3" />{kids} ילדים{desc > kids ? ` · ${desc - kids} נכדים` : ""}</Chip>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* אריח ילד ברשת */
+function ChildTile({ k, spouse, kidsCount, open, onToggle, onOpen }) {
+  const f = FAMILIES[k.family] || FAMILIES.shtauber;
+  const i = birthdayInfo(k.birthDate);
+  return (
+    <div className={`relative bg-white rounded-3xl shadow-soft border ${open ? "border-neutral-300" : f.border} p-3 flex flex-col items-center text-center`}>
+      <span className="absolute -top-3 left-1/2 -translate-x-1/2 w-0.5 h-3 bg-neutral-300" />
+      <button onClick={() => onOpen(k)} className="flex flex-col items-center w-full active:scale-[.97] transition">
+        <div className="relative">
+          <Avatar p={k} size="w-14 h-14 text-xl" />
+          {i.days <= 7 && <span className="absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-amber-400 text-white grid place-items-center ring-2 ring-white text-[12px]">🎂</span>}
+        </div>
+        <div className="mt-2 font-semibold text-[14px] leading-tight line-clamp-2">{k.firstName}</div>
+        <div className="text-[12px] text-neutral-500">גיל {i.age}</div>
+      </button>
+      {spouse && (
+        <button onClick={() => onOpen(spouse)} className="mt-2 w-full flex items-center justify-center gap-1.5 rounded-full bg-rose-50/70 px-2 py-1">
+          <Heart className="w-3 h-3 text-rose-500 shrink-0" fill="currentColor" />
+          <Avatar p={spouse} size="w-5 h-5 text-[10px]" />
+          <span className="text-[12px] font-medium truncate">{spouse.firstName}</span>
+        </button>
+      )}
+      {kidsCount > 0 && (
+        <button onClick={onToggle} className={`mt-2 w-full rounded-full py-1 text-[12px] font-semibold transition ${open ? "bg-ink text-white" : "bg-neutral-100 text-neutral-700"}`}>
+          {kidsCount} ילדים {open ? "▴" : "▾"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ענף: זוג + ילדים */
+function Branch({ person, people, byId, onOpen, depth, rendered }) {
   rendered.add(person.id);
   const spouse = person.spouseId ? byId[person.spouseId] : null;
   if (spouse) rendered.add(spouse.id);
   const ids = [person.id, spouse && spouse.id].filter(Boolean);
-  const kids = people
-    .filter((c) => (c.parentIds || []).some((pid) => ids.includes(pid)))
-    .sort((a, b) => a.birthDate.localeCompare(b.birthDate));
+  const kids = kidsOf(ids, people);
+  const desc = countDesc(ids, people);
+  const [openId, setOpenId] = useState(null);
+  kids.forEach((k) => { rendered.add(k.id); if (k.spouseId) rendered.add(k.spouseId); });
 
   return (
-    <li>
-      <div className="inline-flex items-center gap-1.5 bg-white rounded-2xl shadow-soft p-1.5">
-        <PersonPill p={person} onOpen={onOpen} />
-        {spouse && <>
-          <Heart className="w-3.5 h-3.5 text-rose-400 shrink-0" fill="currentColor" />
-          <PersonPill p={spouse} onOpen={onOpen} />
-        </>}
-      </div>
-      {kids.length > 0 && (
-        <ul>
-          {kids.map((k) => rendered.has(k.id)
-            ? <li key={k.id}><LinkedPill p={k} byId={byId} onOpen={onOpen} /></li>
-            : <TreeNode key={k.id} person={k} people={people} byId={byId} rendered={rendered} onOpen={onOpen} />)}
-        </ul>
-      )}
-    </li>
-  );
-}
-
-function PersonPill({ p, onOpen }) {
-  const f = FAMILIES[p.family] || FAMILIES.shtauber;
-  const info = birthdayInfo(p.birthDate);
-  return (
-    <button onClick={() => onOpen(p)} className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 hover:bg-neutral-50 transition border ${f.border}`}>
-      <Avatar p={p} size="w-8 h-8 text-sm" />
-      <div className="text-right leading-tight">
-        <div className="text-[13px] font-semibold whitespace-nowrap">{p.firstName}</div>
-        <div className="text-[11px] text-neutral-500 whitespace-nowrap">{p.lastName} · {info.age}</div>
-      </div>
-    </button>
-  );
-}
-
-function LinkedPill({ p, byId, onOpen }) {
-  const spouse = p.spouseId && byId[p.spouseId];
-  return (
-    <button onClick={() => onOpen(p)} className="inline-flex items-center gap-1.5 rounded-2xl bg-white/70 border border-dashed border-neutral-300 px-3 py-2 text-[12px] text-neutral-600">
-      <Heart className="w-3 h-3 text-rose-400" fill="currentColor" />
-      {p.firstName}{spouse ? ` + ${spouse.firstName}` : ""} — מופיעים בענף השני
-    </button>
+    <div className="relative">
+      <CoupleCard p={person} spouse={spouse} onOpen={onOpen} kids={kids.length} desc={desc} depth={depth} />
+      {kids.length > 0 && <>
+        <div className="flex flex-col items-center">
+          <span className="w-0.5 h-5 bg-neutral-300" />
+          <span className="text-[11px] font-semibold text-neutral-500 bg-cream px-3 py-0.5 rounded-full ring-1 ring-neutral-200">
+            {depth === 0 ? "הדור הבא" : "ילדים"}
+          </span>
+          <span className="w-0.5 h-3 bg-neutral-300" />
+        </div>
+        <div className="relative pt-3">
+          <span className="absolute top-0 inset-x-[12%] h-0.5 bg-neutral-300 rounded-full" />
+          <div className="grid grid-cols-2 min-[420px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-3 gap-y-5">
+            {kids.map((k) => {
+              const kSpouse = k.spouseId ? byId[k.spouseId] : null;
+              const kc = kidsOf([k.id, kSpouse && kSpouse.id].filter(Boolean), people).length;
+              return <ChildTile key={k.id} k={k} spouse={kSpouse} kidsCount={kc} open={openId === k.id}
+                onToggle={() => setOpenId(openId === k.id ? null : k.id)} onOpen={onOpen} />;
+            })}
+          </div>
+        </div>
+        {kids.filter((k) => k.id === openId).map((k) => (
+          <div key={k.id} className="pop mt-5 mr-2 pr-4 border-r-2 border-dashed border-neutral-300">
+            <Branch person={k} people={people} byId={byId} onOpen={onOpen} depth={depth + 1} rendered={new Set()} />
+          </div>
+        ))}
+      </>}
+    </div>
   );
 }
 
 function FamilyTree({ people, onOpen }) {
+  const [side, setSide] = useState("all");
   const byId = useMemo(() => Object.fromEntries(people.map((p) => [p.id, p])), [people]);
   const hasParents = (p) => (p.parentIds || []).some((id) => byId[id]);
 
@@ -385,41 +463,85 @@ function FamilyTree({ people, onOpen }) {
     people.slice().sort((a, b) => a.birthDate.localeCompare(b.birthDate)).forEach((p) => {
       if (seen.has(p.id) || hasParents(p)) return;
       const s = p.spouseId && byId[p.spouseId];
-      if (s && hasParents(s)) return;            // בן/בת זוג שהצטרף – יוצג ליד בן הזוג
+      if (s && hasParents(s)) return;
       seen.add(p.id); if (s) seen.add(s.id);
-      out.push(p);
+      const lonely = !s && kidsOf([p.id], people).length === 0;
+      out.push({ p, lonely });
     });
     return out;
   }, [people, byId]);
 
   if (!people.length) return <EmptyState text="העץ יופיע כאן אחרי שתוסיף בני משפחה ותחבר ביניהם (הורה–ילד ובני זוג)." />;
 
-  const sides = ["shtauber", "sasson"].map((fam) => ({ fam, roots: roots.filter((r) => r.family === fam) }));
+  const match = (p) => side === "all" || p.family === side;
+  const mainRoots = roots.filter((r) => !r.lonely && match(r.p));
   const rendered = new Set();
+  const generations = (() => {
+    const depth = (p, d = 1, seen = new Set()) => {
+      if (seen.has(p.id)) return d; seen.add(p.id);
+      const ks = kidsOf([p.id, p.spouseId].filter(Boolean), people);
+      return ks.length ? Math.max(...ks.map((k) => depth(k, d + 1, seen))) : d;
+    };
+    return roots.length ? Math.max(...roots.map((r) => depth(r.p))) : 0;
+  })();
+  const couples = people.filter((p) => p.spouseId && p.id < p.spouseId).length;
+
+  const branches = mainRoots.map((r) => (
+    <Branch key={r.p.id} person={r.p} people={people} byId={byId} onOpen={onOpen} depth={0} rendered={rendered} />
+  ));
+  const connected = new Set();
+  const walk = (p) => {
+    if (connected.has(p.id)) return; connected.add(p.id);
+    const sp = p.spouseId && byId[p.spouseId]; if (sp) connected.add(sp.id);
+    kidsOf([p.id, sp && sp.id].filter(Boolean), people).forEach(walk);
+  };
+  roots.filter((r) => !r.lonely).forEach((r) => walk(r.p));
+  const loose = people.filter((p) => !connected.has(p.id) && match(p))
+    .sort((a, b) => a.birthDate.localeCompare(b.birthDate));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3 text-[13px] text-neutral-600">
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-st-500" />שטאובר</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-ss-500" />ששון</span>
-        <span className="flex items-center gap-1.5"><Heart className="w-3.5 h-3.5 text-rose-400" fill="currentColor" />בני זוג – החיבור בין המשפחות</span>
-      </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        {sides.map(({ fam, roots }) => (
-          <section key={fam} className={`rounded-[28px] bg-white/60 border ${FAMILIES[fam].border} p-4 md:p-6`}>
-            <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-              <span className={`w-3 h-3 rounded-full ${FAMILIES[fam].dot}`} />{FAMILIES[fam].full}
-            </h3>
-            {roots.length ? (
-              <div className="overflow-x-auto no-scrollbar -mx-2 px-2 pb-2">
-                <div className="tree min-w-max mx-auto">
-                  <ul>{roots.map((r) => <TreeNode key={r.id} person={r} people={people} byId={byId} rendered={rendered} onOpen={onOpen} />)}</ul>
-                </div>
-              </div>
-            ) : <div className="text-sm text-neutral-500">אין עדיין דור ראשון בצד הזה.</div>}
-          </section>
+    <div className="space-y-5">
+      {/* סיכום */}
+      <div className="grid grid-cols-3 gap-3">
+        {[[people.length, "בני משפחה", Users], [generations, "דורות", Network], [couples, "זוגות", Heart]].map(([n, l, I]) => (
+          <div key={l} className="bg-white rounded-3xl shadow-soft p-4 text-center">
+            <I className="w-5 h-5 mx-auto text-neutral-400" />
+            <div className="text-2xl font-extrabold mt-1">{n}</div>
+            <div className="text-[12px] text-neutral-500">{l}</div>
+          </div>
         ))}
       </div>
+
+      {/* בחירת צד */}
+      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-black/5 p-1">
+        {[["all", "הכל"], ["shtauber", "שטאובר"], ["sasson", "ששון"]].map(([v, l]) => (
+          <button key={v} onClick={() => setSide(v)}
+            className={`rounded-xl py-2 text-[14px] font-semibold transition flex items-center justify-center gap-1.5 ${side === v ? "bg-white shadow-sm" : "text-neutral-500"}`}>
+            {v !== "all" && <span className={`w-2 h-2 rounded-full ${FAMILIES[v].dot}`} />}{l}
+          </button>
+        ))}
+      </div>
+
+      {branches.length > 0 ? <div className="space-y-8">{branches}</div> : (
+        <div className="bg-white rounded-3xl shadow-soft p-6 text-center text-[14px] text-neutral-500">
+          עדיין אין בצד הזה זוג עם ילדים. מוסיפים הורים, ובעריכה של כל ילד מסמנים מי ההורים שלו.
+        </div>
+      )}
+
+      {loose.length > 0 && (
+        <div className="rounded-[28px] border-2 border-dashed border-neutral-300 p-4">
+          <div className="font-bold text-[15px]">עוד לא מחוברים לעץ</div>
+          <p className="text-[13px] text-neutral-500 mb-3">כדי לחבר, פותחים את האדם ← עריכה ← בוחרים הורים או בן/בת זוג.</p>
+          <div className="flex flex-wrap gap-2">
+            {loose.map((p) => (
+              <button key={p.id} onClick={() => onOpen(p)} className="flex items-center gap-2 bg-white rounded-full pl-3 pr-1 py-1 shadow-soft">
+                <Avatar p={p} size="w-8 h-8 text-sm" />
+                <span className="text-[14px] font-medium">{fullName(p)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
