@@ -7,8 +7,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ימי הולדת">
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="tc" content="#F2F2F7">
+<script>
+(function(){var mq=window.matchMedia("(prefers-color-scheme: dark)");
+function apply(){var p="auto";try{p=localStorage.getItem("bd-theme")||"auto"}catch(e){}
+var d=p==="dark"||(p==="auto"&&mq.matches);document.documentElement.dataset.theme=d?"dark":"light";
+var m=document.getElementById("tc");if(m)m.content=d?"#000000":"#F2F2F7"}
+window.__applyTheme=function(p){try{localStorage.setItem("bd-theme",p)}catch(e){}apply()};
+apply();if(mq.addEventListener)mq.addEventListener("change",apply);else mq.addListener(apply)})();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -26,10 +33,9 @@
   --shadow:0 8px 32px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.06);
   --bar-bg:rgba(250,250,252,.58); --bar-brd:rgba(255,255,255,.75); --bar-hi:rgba(255,255,255,.95); --lens-bg:rgba(0,0,0,.07);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","SF Hebrew","Heebo",system-ui,sans-serif;
-  color-scheme:light dark;
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root{
+:root[data-theme=dark]{
     --bg:#000; --card:#1C1C1E; --label:#fff; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
     --sep:rgba(84,84,88,.65); --fill:rgba(120,120,128,.24); --fill2:rgba(120,120,128,.16);
     --blue:#0A84FF; --green:#30D158; --red:#FF453A; --orange:#FF9F0A; --pink:#FF375F; --indigo:#5E5CE6; --gray:#8E8E93;
@@ -37,7 +43,7 @@
     --glass:rgba(40,40,44,.55); --glass-brd:rgba(255,255,255,.12); --glass-hi:rgba(255,255,255,.18);
     --shadow:0 8px 32px rgba(0,0,0,.5);
     --bar-bg:rgba(30,30,32,.52); --bar-brd:rgba(255,255,255,.14); --bar-hi:rgba(255,255,255,.16); --lens-bg:rgba(255,255,255,.14);
-  }
+  color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--label);font-family:var(--font);font-size:17px;line-height:1.29;letter-spacing:-.2px;
@@ -102,7 +108,7 @@ input,select,textarea{font:inherit;color:inherit}
 .seg button.on{font-weight:600}
 .seg-thumb{position:absolute;top:2px;bottom:2px;right:2px;width:calc((100% - 4px)/var(--n));border-radius:8px;background:var(--card);
   box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transform:translateX(calc(var(--i) * -100%));transition:transform .3s cubic-bezier(.3,.7,.4,1)}
-@media (prefers-color-scheme:dark){.seg-thumb{background:#636366}}
+:root[data-theme=dark] .seg-thumb{background:#636366}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex-shrink:0;font-size:15px;font-weight:500;padding:7px 14px;border-radius:99px;background:var(--card);color:var(--label)}
@@ -152,18 +158,32 @@ input,select,textarea{font:inherit;color:inherit}
   box-shadow:0 10px 34px rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.08),inset 0 1px 0 var(--bar-hi),inset 0 -1px 1px rgba(0,0,0,.04)}
 .tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%,rgba(255,255,255,.06));mix-blend-mode:overlay}
+.tabbar::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(155deg,rgba(255,255,255,.95),rgba(255,255,255,.1) 32%,rgba(255,255,255,.06) 66%,rgba(255,255,255,.75));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75}
+:root[data-theme=dark] .tabbar::after{opacity:.38}
 .tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-size:11px;font-weight:600;letter-spacing:-.1px;color:var(--label);transition:color .25s,transform .15s}
+  font-size:11px;font-weight:500;letter-spacing:-.1px;color:var(--label);transition:color .25s,transform .15s}
 .tab svg{display:block}
-.tab.on{color:var(--blue)}
+.tab.on{color:var(--blue);font-weight:600}
 .tab:active{transform:scale(.92)}
 .tab-lens{position:absolute;top:4px;bottom:4px;right:4px;width:calc((100% - 8px)/5);border-radius:999px;
-  background:var(--lens-bg);box-shadow:inset 0 1px 0 var(--bar-hi),0 1px 4px rgba(0,0,0,.06);
+  background:color-mix(in srgb,var(--blue) 13%,var(--lens-bg));box-shadow:inset 0 1px 0 var(--bar-hi),inset 0 0 0 .5px var(--bar-brd),0 1px 4px rgba(0,0,0,.06);
   transform:translateX(calc(var(--i) * -100%));transition:transform .42s cubic-bezier(.32,1.3,.42,1)}
 .large-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .lh-text{min-width:0}
 .head-btn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--label);flex-shrink:0;margin-top:2px}
 .head-btn:active{transform:scale(.92)}
+.head-actions{display:flex;gap:10px;align-items:flex-start;flex-shrink:0}
+.head-av{padding:0;overflow:hidden;border:1.5px solid var(--glass-brd);background:var(--fill)}
+.head-av .avatar{width:100%!important;height:100%!important}
+.prof-row{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.prof-av{position:relative;flex-shrink:0;border-radius:50%}
+.prof-in{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.prof-in .plain-input{font-size:20px;font-weight:600}
+.prof-mail{font-size:13px;color:var(--label2);direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.chk{color:var(--blue);margin-inline-start:auto}
+.num-in{width:90px;text-align:center}
 .topbar-in{position:relative}
 .topbar-add{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--blue);width:32px;height:32px;display:grid;place-items:center}
 
@@ -296,7 +316,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261214132731";
+window.BUILD = "20261214192118";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -469,6 +489,7 @@ function shrinkImage(file, max = 600) {
   });
 }
 
+let ICS_PREF = { days: [7, 0], hour: 9 };
 function buildIcs(list) {
   const esc = (t) => String(t).replace(/\\/g, "\\\\").replace(/[,;]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
   const pad = (n) => String(n).padStart(2, "0");
@@ -487,8 +508,10 @@ function buildIcs(list) {
       `SUMMARY:${esc("🎂 יום הולדת ל" + name)}`);
     if (p.giftIdeas) L.push(`DESCRIPTION:${esc("רעיונות למתנה: " + p.giftIdeas)}`);
     L.push("TRANSP:TRANSPARENT",
-      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc("🎁 עוד שבוע יום הולדת ל" + name + " – לקנות מתנה")}`, "TRIGGER:-P6DT15H", "END:VALARM",
-      "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc("🎂 היום יום הולדת ל" + name + " – להגיד מזל טוב!")}`, "TRIGGER:PT9H", "END:VALARM",
+      ...[...ICS_PREF.days].sort((a, b) => b - a).flatMap((d) => [
+        "BEGIN:VALARM", "ACTION:DISPLAY",
+        `DESCRIPTION:${esc(d === 0 ? "🎂 היום יום הולדת ל" + name + " – להגיד מזל טוב!" : "🎁 " + dayWhen(d) + " יום הולדת ל" + name + " – לקנות מתנה")}`,
+        `TRIGGER:${d === 0 ? `PT${ICS_PREF.hour}H` : `-P${d - 1}DT${24 - ICS_PREF.hour}H`}`, "END:VALARM"]),
       "END:VEVENT");
   }
   L.push("END:VCALENDAR");
@@ -641,6 +664,20 @@ function Avatar({ p, size = 40 }) {
     </div>
   );
 }
+
+function UserAvatar({ profile, size = 48 }) {
+  const ini = ((profile.name || profile.email || "?").trim()[0] || "?").toUpperCase();
+  return (
+    <div className="avatar" style={{ width: size, height: size, fontSize: size * 0.42, background: profile.url ? "var(--fill)" : "linear-gradient(135deg,#9a9aa2,#636366)" }}>
+      {profile.url ? <img src={profile.url} alt="" /> : ini}
+    </div>
+  );
+}
+
+const DAY_PRESETS = [0, 1, 3, 7, 14, 30];
+const dayLabel = (d) => d === 0 ? "ביום עצמו" : d === 1 ? "יום לפני" : d === 7 ? "שבוע לפני" : d === 14 ? "שבועיים לפני" : d === 30 ? "חודש לפני" : `${d} ימים לפני`;
+const dayWhen = (d) => d === 1 ? "מחר" : d === 7 ? "עוד שבוע" : d === 14 ? "עוד שבועיים" : d === 30 ? "עוד חודש" : `עוד ${d} ימים`;
+const remindSummary = (days) => { const l = [...days].sort((a, b) => a - b).reverse().map(dayLabel); return l.length <= 2 ? l.join(" · ") : `${l.length} תזכורות`; };
 
 function Section({ title, footer, children, className = "" }) {
   return (
@@ -1232,7 +1269,17 @@ function EditSheet({ initial, people, onClose, onSave, onDelete }) {
 /* =========================================================================
    הגדרות (כמו אפליקציית ההגדרות)
    ========================================================================= */
-function SettingsTab({ people, settings, onHour, onImport, onEdit, onLogout, email }) {
+function SettingsTab({ people, settings, onHour, onRemind, profile, onProfile, onImport, onEdit, onLogout, email }) {
+  const [theme, setThemeS] = useState(() => { try { return localStorage.getItem("bd-theme") || "auto"; } catch { return "auto"; } });
+  const setTheme = (v) => { setThemeS(v); window.__applyTheme(v); };
+  const [showRemind, setShowRemind] = useState(false), [custom, setCustom] = useState("");
+  const [pname, setPname] = useState(profile.name), [pmsg, setPmsg] = useState("");
+  const avRef = useRef(null);
+  const rdays = settings.remind_days && settings.remind_days.length ? settings.remind_days : [7, 1, 0];
+  const toggleDay = (d) => { const has = rdays.includes(d); if (has && rdays.length === 1) return; onRemind((has ? rdays.filter((x) => x !== d) : [...rdays, d]).sort((a, b) => b - a)); };
+  const addCustom = () => { const n = Math.round(Number(custom)); if (!(n >= 0 && n <= 365)) return; if (!rdays.includes(n)) onRemind([...rdays, n].sort((a, b) => b - a)); setCustom(""); };
+  const pickAvatar = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { setPmsg("מעלה…"); await onProfile({ photo: { blob: await shrinkImage(f, 400) } }); setPmsg(""); } catch (er) { setPmsg(er.message); } };
+  const saveName = async () => { if (pname.trim() !== profile.name) try { await onProfile({ name: pname.trim() }); } catch (er) { setPmsg(er.message); } };
   const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -1266,7 +1313,24 @@ function SettingsTab({ people, settings, onHour, onImport, onEdit, onLogout, ema
 
   return (
     <>
-      <Section title="התראות" footer={isIOS && !standalone ? "באייפון התראות עובדות רק מהאייקון במסך הבית: ב-Safari לוחצים שיתוף ← הוספה למסך הבית, ופותחים משם." : msg || "שבוע לפני, יום לפני וביום עצמו – גם לימי נישואין."}>
+      <Section title="פרופיל" footer={pmsg || null}>
+        <div className="prof-row">
+          <button className="prof-av" onClick={() => avRef.current.click()} aria-label="שינוי תמונה"><UserAvatar profile={{ ...profile, name: pname }} size={64} /></button>
+          <div className="prof-in">
+            <input className="plain-input" placeholder="השם שלך" value={pname} onChange={(e) => setPname(e.target.value)} onBlur={saveName} />
+            <span className="prof-mail">{email}</span>
+          </div>
+        </div>
+        <input ref={avRef} type="file" accept="image/*" hidden onChange={pickAvatar} />
+        <Row title={profile.path ? "החלפת תמונה" : "הוספת תמונת פרופיל"} tint="var(--blue)" onClick={() => avRef.current.click()} />
+        {profile.path && <Row title="הסרת התמונה" danger onClick={() => onProfile({ photo: { remove: true } })} />}
+      </Section>
+
+      <Section title="מראה" footer="הבחירה נשמרת במכשיר הזה ומשפיעה על כל האפליקציה מיד.">
+        <div className="row"><Segmented value={theme} onChange={setTheme} options={[["auto", "אוטומטי"], ["light", "בהיר"], ["dark", "כהה"]]} /></div>
+      </Section>
+
+      <Section title="התראות" footer={isIOS && !standalone ? "באייפון התראות עובדות רק מהאייקון במסך הבית: ב-Safari לוחצים שיתוף ← הוספה למסך הבית, ופותחים משם." : msg || "ההתראות מגיעות לפי ברירת המחדל שבחרת – גם לימי נישואין."}>
         <div className="row row-ic">
           <span className="sq" style={{ background: "var(--red)" }}><Ico n="bell" size={17} stroke={2.2} /></span>
           <span className="row-main"><span className="row-title">התראות לאייפון</span></span>
@@ -1279,6 +1343,7 @@ function SettingsTab({ people, settings, onHour, onImport, onEdit, onLogout, ema
             {Array.from({ length: 17 }, (_, i) => i + 6).map((h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}
           </select>
         </div>
+        <Row icon="bell" iconBg="var(--orange)" title="תזכורת מראש" value={remindSummary(rdays)} chevron onClick={() => setShowRemind(true)} />
         {push === "on" && <Row icon="check" iconBg="var(--green)" title="שליחת התראת בדיקה" onClick={busy ? null : test} tint="var(--blue)" />}
       </Section>
 
@@ -1308,6 +1373,22 @@ function SettingsTab({ people, settings, onHour, onImport, onEdit, onLogout, ema
       <Section footer={email ? `מחובר/ת בתור ${email}` : null}>
         <button className="row tap center" onClick={onLogout}><span className="row-title danger">התנתקות</span></button>
       </Section>
+
+      {showRemind && (
+        <Sheet title="תזכורת מראש" onClose={() => setShowRemind(false)} right={<NavBtn bold onClick={() => setShowRemind(false)}>סיום</NavBtn>}>
+          <Section footer="בכל יום שסימנת תגיע התראה בשעה שהגדרת, וגם ייצוא היומן יעקוב אחריהן.">
+            {[...new Set([...DAY_PRESETS, ...rdays])].sort((a, b) => a - b).map((d) => (
+              <Row key={d} title={dayLabel(d)} onClick={() => toggleDay(d)}>{rdays.includes(d) && <Ico n="check" size={18} stroke={2.8} className="chk" />}</Row>
+            ))}
+          </Section>
+          <Section title="בחירה אישית" footer="כמה ימים לפני האירוע (0 עד 365).">
+            <div className="row">
+              <input className="plain-input" type="number" inputMode="numeric" min="0" max="365" placeholder="מספר ימים לפני" value={custom} onChange={(e) => setCustom(e.target.value)} />
+              <button className="navbtn bold" disabled={custom === ""} onClick={addCustom}>הוספה</button>
+            </div>
+          </Section>
+        </Sheet>
+      )}
     </>
   );
 }
@@ -1367,8 +1448,29 @@ function App({ userId, email }) {
   const [detailId, setDetailId] = useState(null);
   const [editing, setEditing] = useState(undefined);
   const [gifts, setGifts] = useState([]);
-  const [settings, setSettings] = useState({ yearly_budget: null, notify_hour: 9 });
+  const [settings, setSettings] = useState({ yearly_budget: null, notify_hour: 9, remind_days: [7, 1, 0] });
   const [ownerId, setOwnerId] = useState(userId);
+  const [profile, setProfile] = useState({ name: "", path: null, url: null, email });
+  const loadProfile = async () => {
+    const { data } = await sb.auth.getUser(); const m = (data && data.user && data.user.user_metadata) || {};
+    let url = null;
+    if (m.avatar_path) { const { data: sg } = await sb.storage.from(BUCKET).createSignedUrl(m.avatar_path, 60 * 60 * 24); url = (sg && sg.signedUrl) || null; }
+    setProfile({ name: m.name || "", path: m.avatar_path || null, url, email });
+  };
+  useEffect(() => { loadProfile(); }, []);
+  const saveProfile = async ({ name, photo }) => {
+    let path = profile.path;
+    if (photo && photo.blob) {
+      const np = `${ownerId}/profile-${userId}-${Date.now()}.jpg`;
+      const { error } = await sb.storage.from(BUCKET).upload(np, photo.blob, { contentType: "image/jpeg" });
+      if (error) throw new Error("העלאת התמונה נכשלה: " + error.message);
+      if (path) await sb.storage.from(BUCKET).remove([path]);
+      path = np;
+    } else if (photo && photo.remove) { if (path) await sb.storage.from(BUCKET).remove([path]); path = null; }
+    const { error } = await sb.auth.updateUser({ data: { name: name !== undefined ? name : profile.name, avatar_path: path } });
+    if (error) throw new Error(error.message);
+    await loadProfile();
+  };
   const [scrolled, setScrolled] = useState(false);
   const detail = detailId && people.find((p) => p.id === detailId);
   const open = (p) => setDetailId(p ? p.id : null);
@@ -1435,11 +1537,12 @@ function App({ userId, email }) {
   };
   const saveSettings = async (patch) => {
     const next = { ...settings, ...patch };
-    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour });
+    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour, remind_days: next.remind_days || [7, 1, 0] });
     if (error) return alert(error.message);
     setSettings(next);
   };
   const edit = (p) => { setDetailId(null); setEditing(p || null); };
+  ICS_PREF = { days: settings.remind_days && settings.remind_days.length ? settings.remind_days : [7, 0], hour: settings.notify_hour ?? 9 };
   const T = TABS.find((t) => t.id === tab);
   const idx = TABS.findIndex((t) => t.id === tab);
 
@@ -1456,14 +1559,17 @@ function App({ userId, email }) {
             <h1 className="large-title">{T.title}</h1>
             <div className="today-line">{todayLine()}</div>
           </div>
-          <button className="head-btn glass" onClick={() => edit(null)} aria-label="הוספת בן משפחה"><Ico n="plus" size={22} stroke={2.6} /></button>
+          <div className="head-actions">
+            <button className="head-btn glass" onClick={() => edit(null)} aria-label="הוספת בן משפחה"><Ico n="plus" size={22} stroke={2.6} /></button>
+            <button className="head-btn head-av" onClick={() => setTab("settings")} aria-label="פרופיל והגדרות"><UserAvatar profile={profile} size={48} /></button>
+          </div>
         </div>
         <div key={tab} className="fade">
           {tab === "birthdays" && <BirthdaysTab people={people} onOpen={open} />}
           {tab === "calendar" && <CalendarTab people={people} onOpen={open} />}
           {tab === "tree" && <TreeTab people={people} onOpen={open} />}
           {tab === "gifts" && <GiftsTab people={people} gifts={gifts} settings={settings} onBudget={(v) => saveSettings({ yearly_budget: v })} onOpen={open} />}
-          {tab === "settings" && <SettingsTab people={people} settings={settings} email={email} onHour={(h) => saveSettings({ notify_hour: h })} onImport={importData} onEdit={edit} onLogout={() => sb.auth.signOut()} />}
+          {tab === "settings" && <SettingsTab people={people} settings={settings} email={email} onHour={(h) => saveSettings({ notify_hour: h })} onRemind={(d) => saveSettings({ remind_days: d })} profile={profile} onProfile={saveProfile} onImport={importData} onEdit={edit} onLogout={() => sb.auth.signOut()} />}
         </div>
       </main>
 
