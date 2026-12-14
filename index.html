@@ -294,6 +294,22 @@ input,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 <div id="root"></div>
+<script>
+/* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
+window.BUILD = "20261214132731";
+(function () {
+  function check() {
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.v && j.v !== window.BUILD && sessionStorage.getItem("bday-reloaded") !== j.v) {
+        sessionStorage.setItem("bday-reloaded", j.v);
+        location.replace(location.pathname + "?v=" + j.v);
+      }
+    }).catch(function () {});
+  }
+  check();
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
