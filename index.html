@@ -334,7 +334,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261215012930";
+window.BUILD = "20261215013124";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -1034,7 +1034,7 @@ function CalendarView({ people, onOpen }) {
   const onTE = (e) => {
     const st = touch.current; touch.current = null; if (!st) return;
     const t1 = e.changedTouches[0], dx = t1.clientX - st.x, dy = t1.clientY - st.y;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) swipe(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) swipe(dx > 0 ? 1 : -1);
   };
   const goToday = () => { setYm({ y: t.getFullYear(), m: t.getMonth() }); setHm(hebMonthStart(t)); setSel(heb ? hebParts(t).day : t.getDate()); };
   return (
