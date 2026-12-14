@@ -44,6 +44,16 @@ tailwind.config = {
   .tree > ul{padding-top:0}
   .tree > ul > li{padding-top:0}
   .tree > ul > li::before,.tree > ul > li::after{display:none}
+  .glass-bar{
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.35));
+    -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+    border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 10px 30px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(0,0,0,.04);
+  }
+  .glass-pill{
+    background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.6));
+    box-shadow:0 2px 8px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,1),inset 0 0 0 .5px rgba(0,0,0,.05);
+  }
   @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
   .pop{animation:pop .22s ease-out}
 </style>
@@ -837,14 +847,16 @@ function App({ userId }) {
         {tab === "data" && <DataPanel people={people} onImport={importData} onEdit={openEdit} onLogout={() => sb.auth.signOut()} />}
       </main>
 
-      {/* ניווט תחתון בנייד */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/85 backdrop-blur-xl border-t border-black/5"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="grid grid-cols-3">
+      {/* ניווט תחתון בנייד – זכוכית בסגנון אפל */}
+      <nav className="md:hidden fixed inset-x-0 bottom-0 z-40 px-5 pointer-events-none"
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 10px)" }}>
+        <div className="glass-bar pointer-events-auto mx-auto max-w-sm rounded-full p-1.5 grid grid-cols-3 relative">
+          <div className="glass-pill absolute top-1.5 bottom-1.5 rounded-full transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"
+            style={{ width: "calc((100% - 12px) / 3)", right: `calc(6px + ${TABS.findIndex((t) => t.id === tab)} * (100% - 12px) / 3)` }} />
           {TABS.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${tab === t.id ? "text-ink" : "text-neutral-400"}`}>
-              <t.icon className="w-6 h-6" />{t.label}
+              className={`relative z-10 flex flex-col items-center gap-0.5 py-1.5 text-[10.5px] font-semibold transition-colors ${tab === t.id ? "text-st-600" : "text-neutral-700"}`}>
+              <t.icon className="w-[22px] h-[22px]" strokeWidth={tab === t.id ? 2.3 : 1.9} />{t.label}
             </button>
           ))}
         </div>
