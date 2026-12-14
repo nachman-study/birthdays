@@ -411,6 +411,33 @@ function OfflineRow() {
     </Section>
   );
 }
+const fmtBk = (d) => `${+d.slice(8)}.${+d.slice(5, 7)}.${d.slice(0, 4)}`;
+/** גיבויים (רק לבעלים): גיבוי עכשיו ושחזור מגיבוי שבועי */
+function BackupSection() {
+  const [list, setList] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const refresh = async () => { try { setList((await fnCall("backups")).backups || []); } catch { setList(false); } };
+  useEffect(() => { if (navigator.onLine) refresh(); else setList(false); }, []);
+  if (list === null || list === false) return null;
+  const now = async () => {
+    setBusy(true); setMsg("");
+    try { const r = await fnCall("backup_now"); setMsg(`נשמר גיבוי (${r.birthdays} אנשים)`); await refresh(); } catch (e) { setMsg(e.message); }
+    setBusy(false);
+  };
+  const restore = async (d) => {
+    if (!confirm(`לשחזר את הגיבוי מ-${fmtBk(d)}?\nאנשים שנמחקו יחזרו, ופרטים ששונו יחזרו למצב שבגיבוי. אנשים שנוספו אחרי הגיבוי לא יימחקו.`)) return;
+    setBusy(true); setMsg("");
+    try { const r = await fnCall("restore", { date: d }); setMsg(`שוחזרו ${r.restored} אנשים`); setTimeout(() => location.reload(), 900); } catch (e) { setMsg(e.message); setBusy(false); }
+  };
+  return (
+    <Section title="גיבויים" footer={msg || "גיבוי אוטומטי כל יום ראשון בלילה, ונשמרים 8 האחרונים."}>
+      <Row title={busy ? "רגע…" : "גיבוי עכשיו"} onClick={busy ? undefined : now} tint="var(--blue)" />
+      {list.length === 0 && <Row title="עדיין אין גיבוי" />}
+      {list.map((d) => <Row key={d} title={fmtBk(d)} value="שחזור" chevron onClick={busy ? undefined : () => restore(d)} />)}
+    </Section>
+  );
+}
 function Row({ icon, iconBg, title, sub, value, chevron, onClick, danger, avatar, children, tint }) {
   const Tag = onClick ? "button" : "div";
   return (
@@ -1151,6 +1178,8 @@ function SettingsTab({ people, settings, onHour, onRemind, onWeekly, onBasis, pr
       <Section title="ספירה" footer="הספירה לאחור, המיון והתזכורות של כולם לפי התאריך העברי.">
         <div className="row"><span>לפי התאריך העברי</span></div>
       </Section>
+
+      <BackupSection />
 
       <OfflineRow />
 
