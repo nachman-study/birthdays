@@ -330,7 +330,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261215010801";
+window.BUILD = "20261215011810";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -807,7 +807,7 @@ function HeroWidget({ p, onOpen }) {
         </div>
         <div className="hero-meta">
           <div>{ageLabel(i, p)}</div>
-          <div>{shortDate(i.next)}{isHeb(p) ? " · עברי" : ""}</div>
+          <div>{shortDate(i.next)}</div>
           <div className="op">{hebrewDate(p.birthDate, p.afterSunset)}</div>
         </div>
       </div>
@@ -895,7 +895,7 @@ function BirthdaysTab({ people, onOpen }) {
           {g.items.map(({ p, i }) => (
             <Row key={p.id} onClick={() => onOpen(p)} chevron avatar={<Avatar p={p} size={40} />}
               title={<>{fullName(p)}<span className="dot" style={{ background: famOf(p).color }} /></>}
-              sub={`${shortDate(i.next)} · ${ageLabel(i, p)}${isHeb(p) ? " · עברי" : ""}`}
+              sub={`${shortDate(i.next)} · ${ageLabel(i, p)}$`}
               value={<span className={`pill ${i.days <= 7 ? "hot" : ""}`}>{daysPill(i.days)}</span>} />
           ))}
         </Section>
@@ -1027,7 +1027,7 @@ function CalendarView({ people, onOpen }) {
           <Row key={i} onClick={() => onOpen(e.p)} chevron
             avatar={<div className="cal-date"><b>{heb ? e.date.getDate() : e.day}</b><span>{WD[e.date.getDay()]}</span></div>}
             title={e.kind === "w" ? `${e.p.firstName}${e.b ? ` ו${e.b.firstName}` : ""}` : fullName(e.p)}
-            sub={e.kind === "w" ? `💍 יום נישואין · ${e.age} שנים` : `🎂 יום הולדת ${e.age}${isHeb(e.p) ? " · עברי" : ""}`} />
+            sub={e.kind === "w" ? `💍 יום נישואין · ${e.age} שנים` : `🎂 יום הולדת ${e.age}$`} />
         )) : <div className="row"><span className="row-sub">אין אירועים {sel ? "ביום הזה" : "בחודש הזה"}</span></div>}
       </Section>
     </div>
@@ -1308,7 +1308,6 @@ function PersonSheet({ p, people, gifts, giftApi, onClose, onEdit }) {
           <Row title="תאריך לידה" value={gregText(p.birthDate)} />
           <Row title="תאריך עברי" value={hebrewDate(p.birthDate, p.afterSunset)} />
           {p.afterSunset && <Row title="נולד/ה אחרי השקיעה" value="כן" />}
-          <Row title="חוגגים לפי" value={isHeb(p) ? "התאריך העברי" : "התאריך הלועזי"} />
           {mz && mz.days >= 0 && <Row title={mz.kind} value={`${shortDate(mz.next)} · ${mz.days === 0 ? "היום!" : mz.days > 60 ? `עוד ${Math.round(mz.days / 30)} חודשים` : daysPill(mz.days)}`} />}
         </Section>
         {(spouse || parents.length > 0 || kids.length > 0) && (
@@ -1375,7 +1374,6 @@ function EditSheet({ initial, people, onClose, onSave, onDelete }) {
       <Section title="יום הולדת" footer={form.birthDate ? `תאריך עברי: ${hebrewDate(form.birthDate, form.afterSunset)}` : null}>
         <div className="row"><span className="row-main"><span className="row-title">תאריך לידה</span></span><input type="date" className="date-input" value={form.birthDate} onChange={(e) => set("birthDate", e.target.value)} /></div>
         <div className="row"><span className="row-main"><span className="row-title">נולד/ה אחרי השקיעה</span><span className="row-sub">התאריך העברי עובר ליום הבא</span></span><Switch on={form.afterSunset} onChange={(v) => set("afterSunset", v)} /></div>
-        <div className="row"><span className="row-main"><span className="row-title">חוגגים לפי התאריך העברי</span><span className="row-sub">ספירה ותזכורות לפי העברי</span></span><Switch on={form.celebrateHebrew} onChange={(v) => set("celebrateHebrew", v)} /></div>
       </Section>
       {others.length > 0 && (
         <Section title="משפחה">
