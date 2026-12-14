@@ -220,17 +220,17 @@ input,select,textarea{font:inherit;color:inherit}
 .sheet-body>.section:first-child{margin-top:12px}
 
 /* ---------- ימי הולדת ---------- */
-.hero{display:block;width:100%;margin-top:16px;padding:20px;border-radius:30px;color:#fff;text-align:right;
-  background:radial-gradient(120% 120% at 100% 0%,#FF6B8B 0%,#FF2D55 38%,#FF7A00 100%);box-shadow:0 14px 34px rgba(255,45,85,.28);position:relative;overflow:hidden}
+.hero{display:block;width:100%;margin-top:12px;padding:14px 16px;border-radius:22px;color:#fff;text-align:right;
+  background:radial-gradient(120% 120% at 100% 0%,#FF6B8B 0%,#FF2D55 38%,#FF7A00 100%);box-shadow:0 8px 20px rgba(255,45,85,.2);position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 10% 100%,rgba(255,255,255,.22),transparent 70%);pointer-events:none}
 .hero-top{display:flex;justify-content:space-between;align-items:flex-start}
 .hero-kicker{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;opacity:.92;text-transform:none}
 .hero .avatar{box-shadow:0 0 0 3px rgba(255,255,255,.45)}
-.hero-name{font-size:30px;font-weight:800;letter-spacing:.2px;margin-top:4px;line-height:1.1}
-.hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;margin-top:18px}
-.hero-num{font-size:64px;font-weight:800;line-height:.9;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.hero-name{font-size:22px;font-weight:800;letter-spacing:.2px;margin-top:2px;line-height:1.1}
+.hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;margin-top:10px}
+.hero-num{font-size:40px;font-weight:800;line-height:.9;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .hero-unit{font-size:15px;font-weight:600;opacity:.9;margin-top:4px}
-.hero-meta{text-align:left;font-size:14px;font-weight:500;line-height:1.5}
+.hero-meta{text-align:left;font-size:13px;font-weight:500;line-height:1.5}
 .hero-meta .op{opacity:.75}
 .hscroll{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:2px 16px}
 .hscroll::-webkit-scrollbar{display:none}
@@ -334,7 +334,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261215013124";
+window.BUILD = "20261215013744";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -841,7 +841,7 @@ function HeroWidget({ p, onOpen }) {
     <button onClick={() => onOpen(p)} className="hero tap-scale">
       <div className="hero-top">
         <span className="hero-kicker"><Ico n="gift" size={15} stroke={2.4} />{i.days === 0 ? "היום חוגגים" : "יום ההולדת הקרוב"}</span>
-        <Avatar p={p} size={52} />
+        <Avatar p={p} size={40} />
       </div>
       <div className="hero-name">{fullName(p)}</div>
       <div className="hero-bottom">
@@ -939,7 +939,7 @@ function BirthdaysTab({ people, onOpen }) {
           {g.items.map(({ p, i }) => (
             <Row key={p.id} onClick={() => onOpen(p)} chevron avatar={<Avatar p={p} size={40} />}
               title={<>{fullName(p)}<span className="dot" style={{ background: famOf(p).color }} /></>}
-              sub={`${shortDate(i.next)} · ${ageLabel(i, p)}$`}
+              sub={`${shortDate(i.next)} · ${ageLabel(i, p)}`}
               value={<span className={`pill ${i.days <= 7 ? "hot" : ""}`}>{daysPill(i.days)}</span>} />
           ))}
         </Section>
@@ -1071,7 +1071,7 @@ function CalendarView({ people, onOpen }) {
           <Row key={i} onClick={() => onOpen(e.p)} chevron
             avatar={<div className="cal-date"><b>{heb ? e.date.getDate() : e.day}</b><span>{WD[e.date.getDay()]}</span></div>}
             title={e.kind === "w" ? `${e.p.firstName}${e.b ? ` ו${e.b.firstName}` : ""}` : fullName(e.p)}
-            sub={e.kind === "w" ? `💍 יום נישואין · ${e.age} שנים` : `🎂 יום הולדת ${e.age}$`} />
+            sub={e.kind === "w" ? `💍 יום נישואין · ${e.age} שנים` : `🎂 יום הולדת ${e.age}`} />
         )) : <div className="row"><span className="row-sub">אין אירועים {sel ? "ביום הזה" : "בחודש הזה"}</span></div>}
       </Section>
     </div>
