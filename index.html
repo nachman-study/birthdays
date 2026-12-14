@@ -174,6 +174,13 @@ input,select,textarea{font:inherit;color:inherit}
 .lh-text{min-width:0}
 .head-btn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--label);flex-shrink:0;margin-top:2px}
 .head-btn:active{transform:scale(.92)}
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;animation:fadeIn .22s ease}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;animation:zoomIn .3s cubic-bezier(.2,.9,.3,1)}
+.lb-bar{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:17px;font-weight:600;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.lb-bar button{color:#0A84FF;font-weight:500}
+.av-tap{display:block;border-radius:50%}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes zoomIn{from{transform:scale(.6);opacity:0}}
 .head-actions{display:flex;gap:10px;align-items:flex-start;flex-shrink:0}
 .head-av{padding:0;overflow:hidden;border:1.5px solid var(--glass-brd);background:var(--fill)}
 .head-av .avatar{width:100%!important;height:100%!important}
@@ -316,7 +323,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261214200208";
+window.BUILD = "20261214201018";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -349,16 +356,18 @@ const fromRow = (r) => ({
   id: r.id, firstName: r.first_name, lastName: r.last_name || "", family: r.family, relation: r.relation,
   birthDate: r.birth_date, parentIds: r.parent_ids || [], spouseId: r.spouse_id, giftIdeas: r.gift_ideas || "",
   photoPath: r.photo_path || null, celebrateHebrew: !!r.celebrate_hebrew, afterSunset: !!r.after_sunset,
-  weddingDate: r.wedding_date || "",
+  weddingDate: r.wedding_date || "", gender: r.gender || "", phone: r.phone || "",
 });
 const toRow = (p) => ({
   id: p.id, first_name: p.firstName, last_name: p.lastName || "", family: p.family, relation: p.relation,
   birth_date: p.birthDate, parent_ids: p.parentIds || [], spouse_id: p.spouseId || null,
   gift_ideas: p.giftIdeas || null, photo_path: p.photoPath || null,
-  celebrate_hebrew: !!p.celebrateHebrew, after_sunset: !!p.afterSunset, wedding_date: p.weddingDate || null,
+  celebrate_hebrew: !!p.celebrateHebrew, after_sunset: !!p.afterSunset, wedding_date: p.weddingDate || null, gender: p.gender || null, phone: p.phone || null,
 });
 
 const { useState, useEffect, useMemo, useRef } = React;
+let DATE_BASIS = "per";
+const isHeb = (p) => DATE_BASIS === "hebrew" ? true : DATE_BASIS === "gregorian" ? false : !!p.celebrateHebrew;
 
 /* ---------- קבועים ---------- */
 const FAMILIES = {
@@ -413,11 +422,11 @@ function nextOcc(iso, from, hebrew, afterSunset) {
 function birthdayInfo(p) {
   if (typeof p === "string") p = { birthDate: p };
   const b = parseDate(p.birthDate), today = startOfToday();
-  const next = nextOcc(p.birthDate, today, p.celebrateHebrew, p.afterSunset);
+  const next = nextOcc(p.birthDate, today, isHeb(p), p.afterSunset);
   const days = Math.round((next - today) / 86400000);
   let age = today.getFullYear() - b.getFullYear();
   if (today.getMonth() < b.getMonth() || (today.getMonth() === b.getMonth() && today.getDate() < b.getDate())) age--;
-  const nextAge = p.celebrateHebrew
+  const nextAge = isHeb(p)
     ? hebParts(next).year - hebParts(addDays(b, p.afterSunset ? 1 : 0)).year
     : next.getFullYear() - b.getFullYear();
   return { next, days, age, nextAge, thisMonth: next.getMonth() === today.getMonth() && days <= 31 };
@@ -542,9 +551,9 @@ function FamilyChips({ p }) {
 function eventsInMonth(people, y, m) {
   const start = new Date(y, m, 1, 12), end = new Date(y, m + 1, 1, 12), out = [];
   for (const p of people) {
-    const t = nextOcc(p.birthDate, start, p.celebrateHebrew, p.afterSunset);
+    const t = nextOcc(p.birthDate, start, isHeb(p), p.afterSunset);
     if (t < end) {
-      const age = p.celebrateHebrew ? hebParts(t).year - hebParts(addDays(parseDate(p.birthDate), p.afterSunset ? 1 : 0)).year : t.getFullYear() - parseDate(p.birthDate).getFullYear();
+      const age = isHeb(p) ? hebParts(t).year - hebParts(addDays(parseDate(p.birthDate), p.afterSunset ? 1 : 0)).year : t.getFullYear() - parseDate(p.birthDate).getFullYear();
       out.push({ kind: "b", day: t.getDate(), p, age });
     }
   }
@@ -746,7 +755,11 @@ function Sheet({ onClose, title, left, right, children }) {
 const NavBtn = ({ children, onClick, bold, disabled }) => <button onClick={onClick} disabled={disabled} className={`navbtn ${bold ? "bold" : ""}`}>{children}</button>;
 const CircleBtn = ({ n, onClick, label }) => <button onClick={onClick} aria-label={label} className="circle-btn glass"><Ico n={n} size={18} stroke={2.4} /></button>;
 
-const ageLabel = (i) => i.days === 0 ? `חוגג/ת היום ${i.nextAge}` : `יהיה ${i.nextAge}`;
+const ageLabel = (i, p) => {
+  const g = p && p.gender;
+  if (i.days === 0) return g === "m" ? `חוגג היום בן ${i.nextAge}` : g === "f" ? `חוגגת היום בת ${i.nextAge}` : `חוגג/ת היום ${i.nextAge}`;
+  return g === "m" ? `יהיה בן ${i.nextAge}` : g === "f" ? `תהיה בת ${i.nextAge}` : `יהיה ${i.nextAge}`;
+};
 const daysPill = (d) => d === 0 ? "היום" : d === 1 ? "מחר" : `${d} ימים`;
 const todayLine = () => {
   const t = new Date();
@@ -772,8 +785,8 @@ function HeroWidget({ p, onOpen }) {
           <div className="hero-unit">{i.days === 0 ? "מזל טוב!" : i.days === 1 ? "יום · מחר" : "ימים"}</div>
         </div>
         <div className="hero-meta">
-          <div>{ageLabel(i)}</div>
-          <div>{shortDate(i.next)}{p.celebrateHebrew ? " · עברי" : ""}</div>
+          <div>{ageLabel(i, p)}</div>
+          <div>{shortDate(i.next)}{isHeb(p) ? " · עברי" : ""}</div>
           <div className="op">{hebrewDate(p.birthDate, p.afterSunset)}</div>
         </div>
       </div>
@@ -799,7 +812,7 @@ function WeekStrip({ list, onOpen }) {
 function BirthdaysTab({ people, onOpen }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
-  const all = useMemo(() => people.map((p) => ({ p, i: birthdayInfo(p) })).sort((a, b) => a.i.days - b.i.days), [people]);
+  const all = useMemo(() => people.map((p) => ({ p, i: birthdayInfo(p) })).sort((a, b) => a.i.days - b.i.days), [people, DATE_BASIS]);
   const list = all
     .filter(({ p }) => filter === "all" || p.family === filter || p.relation === filter)
     .filter(({ p }) => !q.trim() || fullName(p).includes(q.trim()));
@@ -839,7 +852,7 @@ function BirthdaysTab({ people, onOpen }) {
           {g.items.map(({ p, i }) => (
             <Row key={p.id} onClick={() => onOpen(p)} chevron avatar={<Avatar p={p} size={40} />}
               title={<>{fullName(p)}<span className="dot" style={{ background: famOf(p).color }} /></>}
-              sub={`${shortDate(i.next)} · ${ageLabel(i)}${p.celebrateHebrew ? " · עברי" : ""}`}
+              sub={`${shortDate(i.next)} · ${ageLabel(i, p)}${isHeb(p) ? " · עברי" : ""}`}
               value={<span className={`pill ${i.days <= 7 ? "hot" : ""}`}>{daysPill(i.days)}</span>} />
           ))}
         </Section>
@@ -913,7 +926,7 @@ function CalendarTab({ people, onOpen }) {
           <Row key={i} onClick={() => onOpen(e.p)} chevron
             avatar={<div className="cal-date"><b>{e.day}</b><span>{["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"][new Date(ym.y, ym.m, e.day).getDay()]}</span></div>}
             title={e.kind === "w" ? `${e.p.firstName}${e.b ? ` ו${e.b.firstName}` : ""}` : fullName(e.p)}
-            sub={e.kind === "w" ? `💍 יום נישואין · ${e.age} שנים` : `🎂 יום הולדת ${e.age}${e.p.celebrateHebrew ? " · עברי" : ""}`} />
+            sub={e.kind === "w" ? `💍 יום נישואין · ${e.age} שנים` : `🎂 יום הולדת ${e.age}${isHeb(e.p) ? " · עברי" : ""}`} />
         )) : <div className="row"><span className="row-sub">אין אירועים {sel ? "ביום הזה" : "בחודש הזה"}</span></div>}
       </Section>
     </>
@@ -1142,7 +1155,19 @@ function PersonGifts({ p, gifts, api }) {
 /* =========================================================================
    כרטיס אדם (כמו "אנשי קשר")
    ========================================================================= */
+function Lightbox({ url, name, onClose }) {
+  useEffect(() => { const h = (e) => e.key === "Escape" && (e.stopPropagation(), onClose()); window.addEventListener("keydown", h, true); return () => window.removeEventListener("keydown", h, true); }, []);
+  return ReactDOM.createPortal(
+    <div className="lightbox" onClick={onClose}>
+      <div className="lb-bar"><span>{name}</span><button onClick={onClose}>סגירה</button></div>
+      <img src={url} alt={name} />
+    </div>, document.body);
+}
+
 function PersonSheet({ p, people, gifts, giftApi, onClose, onEdit }) {
+  const urls = React.useContext(PhotoCtx);
+  const photoUrl = p.photoPreview || (p.photoPath && urls[p.photoPath]);
+  const [zoom, setZoom] = useState(false);
   const i = birthdayInfo(p);
   const byId = Object.fromEntries(people.map((x) => [x.id, x]));
   const parents = (p.parentIds || []).map((id) => byId[id]).filter(Boolean);
@@ -1152,27 +1177,30 @@ function PersonSheet({ p, people, gifts, giftApi, onClose, onEdit }) {
   const w = wd && birthdayInfo(wd);
   const [tab, setTab] = useState("info");
   const greet = () => {
-    const text = `מזל טוב ${p.firstName}! 🎉 שתהיה לך שנה מדהימה, מלאה בשמחה, בריאות והצלחה. אוהבים אותך ❤️`;
-    if (navigator.share) navigator.share({ text }).catch(() => {}); else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    const text = `מזל טוב ${p.firstName}! 🎉 יום הולדת ${i.days === 0 ? i.nextAge : i.age} שמח! שתהיה לך שנה מדהימה, מלאה בשמחה, בריאות והצלחה. אוהבים אותך ❤️`;
+    let num = String(p.phone || "").replace(/[^\d+]/g, "").replace(/^\+/, "");
+    if (num.startsWith("00")) num = num.slice(2); else if (num.startsWith("0")) num = "972" + num.slice(1);
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, "_blank");
   };
   return (
     <Sheet onClose={onClose} right={<NavBtn onClick={onClose}>סגירה</NavBtn>} left={<NavBtn onClick={() => onEdit(p)}>עריכה</NavBtn>}>
       <div className="contact-head">
-        <Avatar p={p} size={96} />
+        {photoUrl ? <button className="av-tap" onClick={() => setZoom(true)} aria-label="הצגת התמונה"><Avatar p={p} size={96} /></button> : <Avatar p={p} size={96} />}
+        {zoom && <Lightbox url={photoUrl} name={fullName(p)} onClose={() => setZoom(false)} />}
         <div className="contact-name">{fullName(p)}</div>
         <div className="contact-sub"><span className="dot" style={{ background: famOf(p).color }} />{famOf(p).full} · {RELATIONS[p.relation]}</div>
       </div>
       <div className="actions">
-        <button onClick={greet} className="action"><Ico n="message" size={20} /><span>ברכה</span></button>
-        <button onClick={() => exportIcs([p], p.firstName)} className="action"><Ico n="bell" size={20} /><span>ליומן</span></button>
+        <button onClick={greet} className="action"><Ico n="message" size={20} /><span>שלח ברכה בוואטסאפ</span></button>
+        <button onClick={() => exportIcs([p], p.firstName)} className="action"><Ico n="bell" size={20} /><span>הוסף ליומן</span></button>
         <button onClick={() => setTab("gifts")} className="action"><Ico n="gift" size={20} /><span>מתנות</span></button>
         <button onClick={() => onEdit(p)} className="action"><Ico n="pencil" size={20} /><span>עריכה</span></button>
       </div>
       <div className="countdown card">
         <div><b>{i.days === 0 ? "🎂" : i.days}</b><span>{i.days === 0 ? "היום!" : "ימים"}</span></div>
         <div className="cd-text">
-          <div className="row-title">{i.days === 0 ? "יום הולדת שמח!" : `${p.celebrateHebrew ? "יום ההולדת העברי" : "יום ההולדת"} – ${shortDate(i.next)}`}</div>
-          <div className="row-sub">{ageLabel(i)} · {i.next.toLocaleDateString("he-IL", { weekday: "long" })}</div>
+          <div className="row-title">{i.days === 0 ? "יום הולדת שמח!" : `${isHeb(p) ? "יום ההולדת העברי" : "יום ההולדת"} – ${shortDate(i.next)}`}</div>
+          <div className="row-sub">{ageLabel(i, p)} · {i.next.toLocaleDateString("he-IL", { weekday: "long" })}</div>
         </div>
       </div>
       <Segmented value={tab} onChange={setTab} options={[["info", "פרטים"], ["gifts", `מתנות${gifts.filter((g) => g.person_id === p.id).length ? ` (${gifts.filter((g) => g.person_id === p.id).length})` : ""}`]]} />
@@ -1182,7 +1210,7 @@ function PersonSheet({ p, people, gifts, giftApi, onClose, onEdit }) {
           <Row title="תאריך לידה" value={gregText(p.birthDate)} />
           <Row title="תאריך עברי" value={hebrewDate(p.birthDate, p.afterSunset)} />
           {p.afterSunset && <Row title="נולד/ה אחרי השקיעה" value="כן" />}
-          <Row title="חוגגים לפי" value={p.celebrateHebrew ? "התאריך העברי" : "התאריך הלועזי"} />
+          <Row title="חוגגים לפי" value={isHeb(p) ? "התאריך העברי" : "התאריך הלועזי"} />
         </Section>
         {(spouse || parents.length > 0 || kids.length > 0) && (
           <Section title="משפחה">
@@ -1201,7 +1229,7 @@ function PersonSheet({ p, people, gifts, giftApi, onClose, onEdit }) {
 /* =========================================================================
    הוספה / עריכה (טופס iOS)
    ========================================================================= */
-const EMPTY = { firstName: "", lastName: "שטאובר", family: "shtauber", relation: "close", birthDate: "", parentIds: [], spouseId: null, giftIdeas: "", photoPath: null, celebrateHebrew: false, afterSunset: false, weddingDate: "" };
+const EMPTY = { firstName: "", lastName: "שטאובר", family: "shtauber", relation: "close", birthDate: "", parentIds: [], spouseId: null, giftIdeas: "", photoPath: null, celebrateHebrew: false, afterSunset: false, weddingDate: "", gender: "", phone: "" };
 
 function EditSheet({ initial, people, onClose, onSave, onDelete }) {
   const [form, setForm] = useState(() => ({ ...EMPTY, ...(initial || {}) }));
@@ -1241,6 +1269,10 @@ function EditSheet({ initial, people, onClose, onSave, onDelete }) {
         <div className="row"><Segmented value={form.family} onChange={(v) => { set("family", v); if (!form.lastName || form.lastName === "שטאובר" || form.lastName === "ששון") set("lastName", v === "shtauber" ? "שטאובר" : "ששון"); }} options={[["shtauber", "שטאובר"], ["sasson", "ששון"]]} /></div>
         <div className="row"><Segmented value={form.relation} onChange={(v) => set("relation", v)} options={Object.entries(RELATIONS).map(([k, l]) => [k, l.replace("משפחה ", "")])} /></div>
       </Section>
+      <Section title="פרטים">
+        <div className="row"><Segmented value={form.gender || ""} onChange={(v) => set("gender", v)} options={[["", "לא צוין"], ["m", "זכר"], ["f", "נקבה"]]} /></div>
+        <div className="row"><span className="row-main"><span className="row-title">טלפון</span><span className="row-sub">לשליחת ברכה בוואטסאפ</span></span><input type="tel" dir="ltr" className="plain-input num-in" style={{ width: 150 }} placeholder="050-0000000" value={form.phone || ""} onChange={(e) => set("phone", e.target.value)} /></div>
+      </Section>
       <Section title="יום הולדת" footer={form.birthDate ? `תאריך עברי: ${hebrewDate(form.birthDate, form.afterSunset)}` : null}>
         <div className="row"><span className="row-main"><span className="row-title">תאריך לידה</span></span><input type="date" className="date-input" value={form.birthDate} onChange={(e) => set("birthDate", e.target.value)} /></div>
         <div className="row"><span className="row-main"><span className="row-title">נולד/ה אחרי השקיעה</span><span className="row-sub">התאריך העברי עובר ליום הבא</span></span><Switch on={form.afterSunset} onChange={(v) => set("afterSunset", v)} /></div>
@@ -1269,12 +1301,13 @@ function EditSheet({ initial, people, onClose, onSave, onDelete }) {
 /* =========================================================================
    הגדרות (כמו אפליקציית ההגדרות)
    ========================================================================= */
-function SettingsTab({ people, settings, onHour, onRemind, onWeekly, profile, onProfile, onImport, onEdit, onLogout, email }) {
+function SettingsTab({ people, settings, onHour, onRemind, onWeekly, onBasis, profile, onProfile, onImport, onEdit, onLogout, email }) {
   const [theme, setThemeS] = useState(() => { try { return localStorage.getItem("bd-theme") || "auto"; } catch { return "auto"; } });
   const setTheme = (v) => { setThemeS(v); window.__applyTheme(v); };
   const [showRemind, setShowRemind] = useState(false), [custom, setCustom] = useState("");
   const [pname, setPname] = useState(profile.name), [pmsg, setPmsg] = useState("");
   const avRef = useRef(null);
+  const basis = settings.date_basis || "per";
   const rdays = settings.remind_days && settings.remind_days.length ? settings.remind_days : [7, 1, 0];
   const toggleDay = (d) => { const has = rdays.includes(d); if (has && rdays.length === 1) return; onRemind((has ? rdays.filter((x) => x !== d) : [...rdays, d]).sort((a, b) => b - a)); };
   const addCustom = () => { const n = Math.round(Number(custom)); if (!(n >= 0 && n <= 365)) return; if (!rdays.includes(n)) onRemind([...rdays, n].sort((a, b) => b - a)); setCustom(""); };
@@ -1324,6 +1357,10 @@ function SettingsTab({ people, settings, onHour, onRemind, onWeekly, profile, on
         <input ref={avRef} type="file" accept="image/*" hidden onChange={pickAvatar} />
         <Row title={profile.path ? "החלפת תמונה" : "הוספת תמונת פרופיל"} tint="var(--blue)" onClick={() => avRef.current.click()} />
         {profile.path && <Row title="הסרת התמונה" danger onClick={() => onProfile({ photo: { remove: true } })} />}
+      </Section>
+
+      <Section title="ספירה ומיון" footer={basis === "per" ? "כל אדם לפי מה שהוגדר בכרטיס שלו." : basis === "hebrew" ? "הספירה לאחור, המיון והתזכורות של כולם לפי התאריך העברי." : "הספירה לאחור, המיון והתזכורות של כולם לפי התאריך הלועזי."}>
+        <div className="row"><Segmented value={basis} onChange={onBasis} options={[["per", "לפי כל אדם"], ["hebrew", "עברי"], ["gregorian", "לועזי"]]} /></div>
       </Section>
 
       <Section title="מראה" footer="הבחירה נשמרת במכשיר הזה ומשפיעה על כל האפליקציה מיד.">
@@ -1542,11 +1579,12 @@ function App({ userId, email }) {
   };
   const saveSettings = async (patch) => {
     const next = { ...settings, ...patch };
-    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour, remind_days: next.remind_days || [7, 1, 0], weekly_summary: next.weekly_summary !== false });
+    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour, remind_days: next.remind_days || [7, 1, 0], weekly_summary: next.weekly_summary !== false, date_basis: next.date_basis || "per" });
     if (error) return alert(error.message);
     setSettings(next);
   };
   const edit = (p) => { setDetailId(null); setEditing(p || null); };
+  DATE_BASIS = settings.date_basis || "per";
   ICS_PREF = { days: settings.remind_days && settings.remind_days.length ? settings.remind_days : [7, 0], hour: settings.notify_hour ?? 9 };
   const T = TABS.find((t) => t.id === tab);
   const idx = TABS.findIndex((t) => t.id === tab);
@@ -1574,7 +1612,7 @@ function App({ userId, email }) {
           {tab === "calendar" && <CalendarTab people={people} onOpen={open} />}
           {tab === "tree" && <TreeTab people={people} onOpen={open} />}
           {tab === "gifts" && <GiftsTab people={people} gifts={gifts} settings={settings} onBudget={(v) => saveSettings({ yearly_budget: v })} onOpen={open} />}
-          {tab === "settings" && <SettingsTab people={people} settings={settings} email={email} onHour={(h) => saveSettings({ notify_hour: h })} onRemind={(d) => saveSettings({ remind_days: d })} onWeekly={(v) => saveSettings({ weekly_summary: v })} profile={profile} onProfile={saveProfile} onImport={importData} onEdit={edit} onLogout={() => sb.auth.signOut()} />}
+          {tab === "settings" && <SettingsTab people={people} settings={settings} email={email} onHour={(h) => saveSettings({ notify_hour: h })} onRemind={(d) => saveSettings({ remind_days: d })} onWeekly={(v) => saveSettings({ weekly_summary: v })} onBasis={(b) => saveSettings({ date_basis: b })} profile={profile} onProfile={saveProfile} onImport={importData} onEdit={edit} onLogout={() => sb.auth.signOut()} />}
         </div>
       </main>
 
