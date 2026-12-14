@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ימי הולדת">
 <meta name="theme-color" content="#f5f3ef">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>שטאובר · ששון — ימי הולדת ועץ משפחה</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,12 +83,14 @@ const BUCKET = "birthday-photos";
 const fromRow = (r) => ({
   id: r.id, firstName: r.first_name, lastName: r.last_name || "", family: r.family, relation: r.relation,
   birthDate: r.birth_date, parentIds: r.parent_ids || [], spouseId: r.spouse_id, giftIdeas: r.gift_ideas || "",
-  photoPath: r.photo_path || null,
+  photoPath: r.photo_path || null, celebrateHebrew: !!r.celebrate_hebrew, afterSunset: !!r.after_sunset,
+  weddingDate: r.wedding_date || "",
 });
 const toRow = (p) => ({
   id: p.id, first_name: p.firstName, last_name: p.lastName || "", family: p.family, relation: p.relation,
   birth_date: p.birthDate, parent_ids: p.parentIds || [], spouse_id: p.spouseId || null,
   gift_ideas: p.giftIdeas || null, photo_path: p.photoPath || null,
+  celebrate_hebrew: !!p.celebrateHebrew, after_sunset: !!p.afterSunset, wedding_date: p.weddingDate || null,
 });
 
 /* ---------- אייקונים (עם גיבוי אם הספרייה לא נטענה) ---------- */
@@ -95,7 +100,9 @@ const Cake = Icon("Cake"), Search = Icon("Search"), Plus = Icon("Plus"), Users =
   Network = Icon("Network"), Settings = Icon("Settings2"), Download = Icon("Download"), Upload = Icon("Upload"),
   X = Icon("X"), Trash2 = Icon("Trash2"), Pencil = Icon("Pencil"), CalendarDays = Icon("CalendarDays"),
   Gift = Icon("Gift"), Heart = Icon("Heart"), Sparkles = Icon("Sparkles"), Clock = Icon("Clock"),
-  ChevronLeft = Icon("ChevronLeft"), Camera = Icon("Camera"), LogOut = Icon("LogOut"), Bell = Icon("BellRing");
+  ChevronLeft = Icon("ChevronLeft"), Camera = Icon("Camera"), LogOut = Icon("LogOut"), Bell = Icon("BellRing"),
+  CalendarIcon = Icon("Calendar"), Wallet = Icon("Wallet"), ChevronRight = Icon("ChevronRight"), Share2 = Icon("Share2"),
+  Moon = Icon("Moon"), Check = Icon("Check"), Gem = Icon("Gem");
 
 const { useState, useEffect, useMemo, useRef } = React;
 
@@ -121,15 +128,60 @@ const parseDate = (s) => { const [y, m, d] = s.split("-").map(Number); return ne
 const startOfToday = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12); };
 const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 
-function birthdayInfo(birthDate) {
-  const b = parseDate(birthDate), today = startOfToday();
-  const make = (yr) => new Date(yr, b.getMonth(), (b.getMonth() === 1 && b.getDate() === 29 && !isLeap(yr)) ? 28 : b.getDate(), 12);
-  let year = today.getFullYear(), next = make(year);
-  if (next < today) { year++; next = make(year); }
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+const hebFmtEn = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", month: "long", year: "numeric" });
+function hebParts(d) {
+  const o = Object.fromEntries(hebFmtEn.formatToParts(d).map((x) => [x.type, x.value]));
+  return { day: +o.day, month: o.month, year: +(o.year || o.relatedYear) };
+}
+const ADAR = { "Adar": ["Adar", "Adar II"], "Adar I": ["Adar I", "Adar"], "Adar II": ["Adar II", "Adar"] };
+
+/** המופע הבא (מ-from והלאה) של תאריך – לועזי, או עברי (עם תיקון "נולד אחרי השקיעה") */
+function nextOcc(iso, from, hebrew, afterSunset) {
+  const b = parseDate(iso);
+  if (!hebrew) {
+    for (const y of [from.getFullYear(), from.getFullYear() + 1]) {
+      const t = new Date(y, b.getMonth(), (b.getMonth() === 1 && b.getDate() === 29 && !isLeap(y)) ? 28 : b.getDate(), 12);
+      if (t >= from) return t;
+    }
+  }
+  const h = hebParts(addDays(b, afterSunset ? 1 : 0));
+  const months = ADAR[h.month] || [h.month];
+  for (const want of [h.day, h.day - 1]) {
+    for (let i = 0; i < 400; i++) {
+      const t = addDays(from, i), q = hebParts(t);
+      if (q.day === want && months.includes(q.month)) return t;
+    }
+  }
+  return addDays(from, 365);
+}
+
+function birthdayInfo(p) {
+  if (typeof p === "string") p = { birthDate: p };
+  const b = parseDate(p.birthDate), today = startOfToday();
+  const next = nextOcc(p.birthDate, today, p.celebrateHebrew, p.afterSunset);
   const days = Math.round((next - today) / 86400000);
   let age = today.getFullYear() - b.getFullYear();
   if (today.getMonth() < b.getMonth() || (today.getMonth() === b.getMonth() && today.getDate() < b.getDate())) age--;
-  return { next, days, age, nextAge: year - b.getFullYear(), thisMonth: b.getMonth() === today.getMonth() };
+  const nextAge = p.celebrateHebrew
+    ? hebParts(next).year - hebParts(addDays(b, p.afterSunset ? 1 : 0)).year
+    : next.getFullYear() - b.getFullYear();
+  return { next, days, age, nextAge, thisMonth: next.getMonth() === today.getMonth() && days <= 31 };
+}
+const shortDate = (d) => `${d.getDate()} ב${MONTHS[d.getMonth()]}`;
+
+/** ימי נישואין: זוג פעם אחת */
+function anniversaries(people) {
+  const byId = Object.fromEntries(people.map((p) => [p.id, p]));
+  const out = [];
+  for (const p of people) {
+    const sp = p.spouseId && byId[p.spouseId];
+    const wd = p.weddingDate || (sp && sp.weddingDate);
+    if (!wd || (sp && p.id > sp.id)) continue;
+    const i = birthdayInfo(wd);
+    out.push({ id: `w-${p.id}`, a: p, b: sp, date: wd, days: i.days, next: i.next, years: i.nextAge });
+  }
+  return out.sort((x, y) => x.days - y.days);
 }
 
 function gematria(n) {
@@ -141,9 +193,9 @@ function gematria(n) {
   return s.length === 1 ? s + "׳" : s.slice(0, -1) + "״" + s.slice(-1);
 }
 
-function hebrewDate(birthDate) {
+function hebrewDate(birthDate, afterSunset) {
   try {
-    const d = parseDate(birthDate);
+    const d = addDays(parseDate(birthDate), afterSunset ? 1 : 0);
     const parts = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", year: "numeric" }).formatToParts(d);
     const day = +parts.find((p) => p.type === "day").value;
     const year = +parts.find((p) => p.type === "year").value;
@@ -247,7 +299,7 @@ function FamilyChips({ p }) {
 
 /* ---------- כרטיס יום הולדת ---------- */
 function BirthdayCard({ p, onOpen }) {
-  const info = birthdayInfo(p.birthDate);
+  const info = birthdayInfo(p);
   const f = FAMILIES[p.family] || FAMILIES.shtauber;
   const soon = info.days <= 7;
   return (
@@ -274,7 +326,7 @@ function BirthdayCard({ p, onOpen }) {
           <div className="text-[11px] text-neutral-500">{info.days === 0 ? "חוגג/ת היום" : `יהיה ${info.nextAge} ביום ההולדת`}</div>
         </div>
         <div className={`rounded-2xl p-3 ${info.days === 0 ? "bg-rose-50" : soon ? "bg-amber-50" : "bg-neutral-50"}`}>
-          <div className="text-[11px] text-neutral-500">יום ההולדת הבא</div>
+          <div className="text-[11px] text-neutral-500">{p.celebrateHebrew ? "יום הולדת עברי" : "יום ההולדת הבא"}</div>
           <div className={`text-xl font-bold leading-tight ${info.days === 0 ? "text-rose-600" : soon ? "text-amber-600" : ""}`}>
             {info.days === 0 ? "🎂 היום" : info.days}
           </div>
@@ -284,7 +336,7 @@ function BirthdayCard({ p, onOpen }) {
 
       <div className="mt-3 space-y-1 text-[13px]">
         <div className="flex items-center gap-2 text-neutral-600"><CalendarDays className="w-4 h-4 text-neutral-400" />{gregText(p.birthDate)}</div>
-        <div className="flex items-center gap-2 text-neutral-600"><span className="w-4 text-center text-neutral-400 text-[13px]">ע׳</span>{hebrewDate(p.birthDate)}</div>
+        <div className="flex items-center gap-2 text-neutral-600"><span className="w-4 text-center text-neutral-400 text-[13px]">ע׳</span>{hebrewDate(p.birthDate, p.afterSunset)}</div>
       </div>
     </button>
   );
@@ -293,7 +345,7 @@ function BirthdayCard({ p, onOpen }) {
 /* ---------- באנר הקרובים ---------- */
 function UpcomingBanner({ people, onOpen }) {
   const upcoming = useMemo(() =>
-    people.map((p) => ({ p, i: birthdayInfo(p.birthDate) })).sort((a, b) => a.i.days - b.i.days).slice(0, 3), [people]);
+    people.map((p) => ({ p, i: birthdayInfo(p) })).sort((a, b) => a.i.days - b.i.days).slice(0, 3), [people]);
   if (!upcoming.length) return null;
   const [first, ...rest] = upcoming;
   return (
@@ -304,7 +356,7 @@ function UpcomingBanner({ people, onOpen }) {
         <div className="text-sm font-medium opacity-90 flex items-center gap-1.5"><Gift className="w-4 h-4" />{first.i.days === 0 ? "חוגג/ת היום" : "יום ההולדת הקרוב"}</div>
         <div className="text-3xl md:text-4xl font-extrabold mt-2">{fullName(first.p)}</div>
         <div className="mt-2 text-[15px] opacity-95">{daysText(first.i.days)} · {first.i.days === 0 ? `בן/בת ${first.i.nextAge}` : `יהיה ${first.i.nextAge}`}</div>
-        <div className="mt-1 text-[13px] opacity-80">{hebrewDate(first.p.birthDate)}</div>
+        <div className="mt-1 text-[13px] opacity-80">{hebrewDate(first.p.birthDate, first.p.afterSunset)}</div>
       </button>
       <div className="grid gap-3">
         {rest.map(({ p, i }) => (
@@ -342,7 +394,7 @@ function CoupleCard({ p, spouse, onOpen, kids, desc, depth }) {
   const big = depth === 0;
   const Person = ({ x }) => {
     const fx = FAMILIES[x.family] || FAMILIES.shtauber;
-    const i = birthdayInfo(x.birthDate);
+    const i = birthdayInfo(x);
     return (
       <button onClick={() => onOpen(x)} className="flex-1 min-w-0 flex flex-col items-center text-center group">
         <div className={`rounded-full p-[3px] bg-gradient-to-br ${fx.grad} shadow-md group-active:scale-95 transition`}>
@@ -382,7 +434,7 @@ function CoupleCard({ p, spouse, onOpen, kids, desc, depth }) {
 /* אריח ילד ברשת */
 function ChildTile({ k, spouse, kidsCount, open, onToggle, onOpen }) {
   const f = FAMILIES[k.family] || FAMILIES.shtauber;
-  const i = birthdayInfo(k.birthDate);
+  const i = birthdayInfo(k);
   return (
     <div className={`relative bg-white rounded-3xl shadow-soft border ${open ? "border-neutral-300" : f.border} p-3 flex flex-col items-center text-center`}>
       <span className="absolute -top-3 left-1/2 -translate-x-1/2 w-0.5 h-3 bg-neutral-300" />
@@ -547,9 +599,9 @@ function FamilyTree({ people, onOpen }) {
 }
 
 /* ---------- כרטיס פרטים ---------- */
-function DetailModal({ p, people, onClose, onEdit }) {
+function DetailModal({ p, people, gifts, giftApi, onClose, onEdit }) {
   if (!p) return null;
-  const info = birthdayInfo(p.birthDate);
+  const info = birthdayInfo(p);
   const byId = Object.fromEntries(people.map((x) => [x.id, x]));
   const parents = (p.parentIds || []).map((id) => byId[id]).filter(Boolean);
   const kids = people.filter((x) => (x.parentIds || []).includes(p.id));
@@ -567,9 +619,11 @@ function DetailModal({ p, people, onClose, onEdit }) {
         <Row k="גיל מדויק" v={exactAge(p.birthDate)} />
         <Row k="ביום ההולדת הבא" v={info.days === 0 ? `חוגג/ת היום ${info.nextAge}` : `יהיה ${info.nextAge}`} />
         <Row k="תאריך לועזי" v={gregText(p.birthDate)} />
-        <Row k="תאריך עברי" v={hebrewDate(p.birthDate)} />
-        <Row k="יום ההולדת הבא" v={daysText(info.days)} />
+        <Row k="תאריך עברי" v={hebrewDate(p.birthDate, p.afterSunset)} />
+        <Row k={p.celebrateHebrew ? "יום ההולדת העברי הבא" : "יום ההולדת הבא"} v={`${daysText(info.days)} · ${shortDate(info.next)}`} />
         {spouse && <Row k="בן/בת זוג" v={fullName(spouse)} />}
+        {(() => { const wd = p.weddingDate || (spouse && spouse.weddingDate); if (!wd) return null; const w = birthdayInfo(wd);
+          return <Row k="יום נישואין" v={`${w.days === 0 ? "היום! " : ""}${gregText(wd)} · ${w.days === 0 ? w.nextAge : w.nextAge} שנים${w.days ? ` (${daysText(w.days)})` : ""}`} />; })()}
         {parents.length > 0 && <Row k="הורים" v={parents.map(fullName).join(" ו")} />}
         {kids.length > 0 && <Row k="ילדים" v={kids.map((k) => k.firstName).join(", ")} />}
       </div>
@@ -579,6 +633,7 @@ function DetailModal({ p, people, onClose, onEdit }) {
           <div className="text-[15px] whitespace-pre-wrap">{p.giftIdeas}</div>
         </div>
       )}
+      <PersonGifts p={p} gifts={gifts} api={giftApi} />
       <button onClick={() => exportIcs([p], p.firstName)} className="mt-5 w-full rounded-2xl bg-neutral-100 py-3.5 font-semibold flex items-center justify-center gap-2"><Bell className="w-4 h-4" />הוספה ליומן עם תזכורות</button>
       <button onClick={() => onEdit(p)} className="mt-2 w-full rounded-2xl bg-ink text-white py-3.5 font-semibold flex items-center justify-center gap-2"><Pencil className="w-4 h-4" />עריכה</button>
     </Modal>
@@ -586,7 +641,18 @@ function DetailModal({ p, people, onClose, onEdit }) {
 }
 
 /* ---------- טופס הוספה / עריכה ---------- */
-const EMPTY = { firstName: "", lastName: "שטאובר", family: "shtauber", relation: "close", birthDate: "", parentIds: [], spouseId: null, giftIdeas: "", photoPath: null };
+const EMPTY = { firstName: "", lastName: "שטאובר", family: "shtauber", relation: "close", birthDate: "", parentIds: [], spouseId: null, giftIdeas: "", photoPath: null, celebrateHebrew: false, afterSunset: false, weddingDate: "" };
+
+function Toggle({ on, onChange, title, sub }) {
+  return (
+    <button type="button" onClick={() => onChange(!on)} className="w-full flex items-center gap-3 px-4 py-3 text-right">
+      <div className="flex-1 min-w-0"><div className="text-[15px] font-medium">{title}</div>{sub && <div className="text-[12px] text-neutral-500">{sub}</div>}</div>
+      <span className={`shrink-0 w-[51px] h-[31px] rounded-full p-[2px] transition ${on ? "bg-emerald-500" : "bg-neutral-300"}`}>
+        <span className={`block w-[27px] h-[27px] rounded-full bg-white shadow transition-transform ${on ? "-translate-x-5" : ""}`} />
+      </span>
+    </button>
+  );
+}
 
 function EditModal({ initial, people, onClose, onSave, onDelete }) {
   const [form, setForm] = useState(() => ({ ...EMPTY, ...(initial || {}) }));
@@ -652,7 +718,11 @@ function EditModal({ initial, people, onClose, onSave, onDelete }) {
         <div>
           <label className="text-[13px] text-neutral-500 mb-1 block">תאריך לידה (לועזי)</label>
           <input type="date" className={input} value={form.birthDate} onChange={(e) => set("birthDate", e.target.value)} />
-          {form.birthDate && <div className="mt-2 text-[13px] text-neutral-600">תאריך עברי: <b>{hebrewDate(form.birthDate)}</b></div>}
+          {form.birthDate && <div className="mt-2 text-[13px] text-neutral-600">תאריך עברי: <b>{hebrewDate(form.birthDate, form.afterSunset)}</b></div>}
+        </div>
+        <div className="rounded-2xl bg-neutral-100 divide-y divide-white">
+          <Toggle on={form.afterSunset} onChange={(v) => set("afterSunset", v)} title="נולד/ה אחרי השקיעה" sub="התאריך העברי עובר ליום הבא – כמו בתעודת הזהות" />
+          <Toggle on={form.celebrateHebrew} onChange={(v) => set("celebrateHebrew", v)} title="חוגגים לפי התאריך העברי" sub="הספירה לאחור והתזכורות לפי יום ההולדת העברי" />
         </div>
         {others.length > 0 && <>
           <div>
@@ -662,6 +732,12 @@ function EditModal({ initial, people, onClose, onSave, onDelete }) {
               {others.map((p) => <option key={p.id} value={p.id}>{fullName(p)}</option>)}
             </select>
           </div>
+          {form.spouseId && (
+            <div>
+              <label className="text-[13px] text-neutral-500 mb-1 block">תאריך חתונה (ליום נישואין)</label>
+              <input type="date" className={input} value={form.weddingDate || ""} onChange={(e) => set("weddingDate", e.target.value)} />
+            </div>
+          )}
           <div>
             <label className="text-[13px] text-neutral-500 mb-1 block">הורים (עד שניים – לחיבור בעץ)</label>
             <div className="flex flex-wrap gap-2 max-h-40 overflow-auto">
@@ -716,6 +792,353 @@ function EmptyState({ text, action }) {
       <div className="text-xl font-bold mb-2">עוד אין כאן אף אחד</div>
       <p className="text-neutral-500 text-[15px] max-w-sm mx-auto">{text}</p>
       {action}
+    </div>
+  );
+}
+
+/* ---------- מתנות של אדם ---------- */
+const money = (n) => `₪${Number(n || 0).toLocaleString("he-IL", { maximumFractionDigits: 0 })}`;
+
+function PersonGifts({ p, gifts, api }) {
+  const mine = gifts.filter((g) => g.person_id === p.id).sort((a, b) => b.year - a.year || a.created_at.localeCompare(b.created_at));
+  const info = birthdayInfo(p);
+  const [year, setYear] = useState(info.next.getFullYear());
+  const [title, setTitle] = useState(""), [price, setPrice] = useState(""), [busy, setBusy] = useState(false);
+  const years = [...new Set(mine.map((g) => g.year))];
+  const add = async () => {
+    if (!title.trim()) return;
+    setBusy(true);
+    try { await api.add({ person_id: p.id, year: +year, title: title.trim(), price: price === "" ? null : +price }); setTitle(""); setPrice(""); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="mt-5">
+      <div className="flex items-center justify-between mb-2">
+        <div className="font-bold flex items-center gap-1.5"><Gift className="w-4 h-4 text-rose-500" />מתנות</div>
+        {mine.length > 0 && <div className="text-[13px] text-neutral-500">סה״כ {money(mine.reduce((s, g) => s + Number(g.price || 0), 0))}</div>}
+      </div>
+      <div className="rounded-2xl bg-neutral-50 p-3 space-y-2">
+        <div className="flex gap-2">
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="מה המתנה?" maxLength={200}
+            className="flex-1 min-w-0 rounded-xl bg-white px-3 py-2.5 text-[15px] outline-none ring-1 ring-neutral-200" />
+          <input value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))} placeholder="₪" inputMode="decimal"
+            className="w-20 rounded-xl bg-white px-3 py-2.5 text-[15px] outline-none ring-1 ring-neutral-200 text-center" />
+        </div>
+        <div className="flex gap-2">
+          <select value={year} onChange={(e) => setYear(e.target.value)} className="rounded-xl bg-white px-3 py-2 text-[14px] ring-1 ring-neutral-200">
+            {[0, -1, -2, -3, 1].map((d) => new Date().getFullYear() + d).sort().reverse().map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+          <button onClick={add} disabled={busy || !title.trim()} className="flex-1 rounded-xl bg-ink text-white text-[14px] font-semibold disabled:opacity-40">הוספה</button>
+        </div>
+      </div>
+      {years.map((y) => (
+        <div key={y} className="mt-3">
+          <div className="text-[12px] font-semibold text-neutral-500 mb-1">{y}</div>
+          <div className="space-y-1.5">
+            {mine.filter((g) => g.year === y).map((g) => (
+              <div key={g.id} className="flex items-center gap-2 rounded-xl bg-white ring-1 ring-neutral-100 px-3 py-2">
+                <button onClick={() => api.toggle(g)} className={`w-6 h-6 rounded-full grid place-items-center shrink-0 ${g.bought ? "bg-emerald-500 text-white" : "ring-2 ring-neutral-300"}`}>{g.bought && <Check className="w-3.5 h-3.5" />}</button>
+                <div className={`flex-1 min-w-0 text-[14px] ${g.bought ? "" : "text-neutral-600"}`}>{g.title}<span className="text-[11px] text-neutral-400 mr-1.5">{g.bought ? "נקנתה" : "רעיון"}</span></div>
+                {g.price != null && <div className="text-[13px] font-semibold">{money(g.price)}</div>}
+                <button onClick={() => api.remove(g)} className="text-neutral-300 hover:text-rose-500"><Trash2 className="w-4 h-4" /></button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      {mine.length === 0 && <div className="text-[13px] text-neutral-400 mt-2">עוד לא נרשמו מתנות. מה שתוסיף כאן יעזור לא לחזור על אותה מתנה.</div>}
+    </div>
+  );
+}
+
+/* ---------- ימי נישואין קרובים ---------- */
+function AnniversaryStrip({ people, onOpen }) {
+  const list = anniversaries(people).slice(0, 4);
+  if (!list.length) return null;
+  return (
+    <div>
+      <div className="text-[13px] font-semibold text-neutral-500 mb-2 flex items-center gap-1.5"><Gem className="w-4 h-4" />ימי נישואין</div>
+      <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
+        {list.map((w) => (
+          <button key={w.id} onClick={() => onOpen(w.a)} className="shrink-0 bg-white rounded-3xl shadow-soft p-4 flex items-center gap-3 text-right">
+            <div className="flex -space-x-3 space-x-reverse"><Avatar p={w.a} size="w-10 h-10 text-sm" />{w.b && <Avatar p={w.b} size="w-10 h-10 text-sm" />}</div>
+            <div>
+              <div className="font-semibold text-[14px]">{w.a.firstName}{w.b ? ` ו${w.b.firstName}` : ""}</div>
+              <div className="text-[12px] text-neutral-500">{w.days === 0 ? "היום! 💍" : daysText(w.days)} · {w.years} שנים</div>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- לוח חודשי ---------- */
+function eventsInMonth(people, y, m) {
+  const start = new Date(y, m, 1, 12), end = new Date(y, m + 1, 1, 12), out = [];
+  for (const p of people) {
+    const t = nextOcc(p.birthDate, start, p.celebrateHebrew, p.afterSunset);
+    if (t < end) {
+      const age = p.celebrateHebrew ? hebParts(t).year - hebParts(addDays(parseDate(p.birthDate), p.afterSunset ? 1 : 0)).year : t.getFullYear() - parseDate(p.birthDate).getFullYear();
+      out.push({ kind: "b", day: t.getDate(), p, age });
+    }
+  }
+  for (const w of anniversaries(people)) {
+    const t = nextOcc(w.date, start, false, false);
+    if (t < end) out.push({ kind: "w", day: t.getDate(), p: w.a, b: w.b, age: t.getFullYear() - parseDate(w.date).getFullYear() });
+  }
+  return out.sort((a, b) => a.day - b.day);
+}
+
+function CalendarView({ people, onOpen }) {
+  const t = startOfToday();
+  const [ym, setYm] = useState({ y: t.getFullYear(), m: t.getMonth() });
+  const [sel, setSel] = useState(ym.y === t.getFullYear() && ym.m === t.getMonth() ? t.getDate() : null);
+  const ev = useMemo(() => eventsInMonth(people, ym.y, ym.m), [people, ym]);
+  const first = new Date(ym.y, ym.m, 1).getDay();           // 0 = ראשון
+  const dim = new Date(ym.y, ym.m + 1, 0).getDate();
+  const cells = [...Array(first).fill(null), ...Array.from({ length: dim }, (_, i) => i + 1)];
+  const move = (d) => { const n = new Date(ym.y, ym.m + d, 1); setYm({ y: n.getFullYear(), m: n.getMonth() }); setSel(null); };
+  const isToday = (d) => d === t.getDate() && ym.m === t.getMonth() && ym.y === t.getFullYear();
+  const shown = sel ? ev.filter((e) => e.day === sel) : ev;
+  const heb = (() => { try { return new Intl.DateTimeFormat("he-u-ca-hebrew", { month: "long", year: "numeric" }).format(new Date(ym.y, ym.m, 15)); } catch { return ""; } })();
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-white rounded-[28px] shadow-soft p-4">
+        <div className="flex items-center justify-between mb-3">
+          <button onClick={() => move(-1)} className="w-9 h-9 rounded-full bg-neutral-100 grid place-items-center"><ChevronRight className="w-5 h-5" /></button>
+          <div className="text-center">
+            <div className="text-xl font-extrabold">{MONTHS[ym.m]} {ym.y}</div>
+            <div className="text-[12px] text-neutral-500">{heb}</div>
+          </div>
+          <button onClick={() => move(1)} className="w-9 h-9 rounded-full bg-neutral-100 grid place-items-center"><ChevronLeft className="w-5 h-5" /></button>
+        </div>
+        <div className="grid grid-cols-7 text-center text-[11px] font-semibold text-neutral-400 mb-1">
+          {["א", "ב", "ג", "ד", "ה", "ו", "ש"].map((d) => <div key={d}>{d}</div>)}
+        </div>
+        <div className="grid grid-cols-7 gap-1">
+          {cells.map((d, i) => {
+            if (!d) return <div key={"e" + i} />;
+            const de = ev.filter((e) => e.day === d);
+            const on = sel === d;
+            return (
+              <button key={d} onClick={() => setSel(on ? null : d)}
+                className={`aspect-square rounded-2xl flex flex-col items-center justify-center text-[15px] transition ${on ? "bg-ink text-white" : isToday(d) ? "bg-st-50 text-st-700 font-bold" : de.length ? "bg-neutral-50 font-semibold" : ""}`}>
+                {d}
+                <span className="flex gap-0.5 h-1.5 mt-0.5">
+                  {de.slice(0, 3).map((e, j) => <span key={j} className={`w-1.5 h-1.5 rounded-full ${e.kind === "w" ? "bg-rose-500" : FAMILIES[e.p.family]?.dot || "bg-st-500"}`} />)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="text-[13px] font-semibold text-neutral-500">{sel ? `${sel} ב${MONTHS[ym.m]}` : `כל האירועים ב${MONTHS[ym.m]}`} · {shown.length}</div>
+      {shown.length ? (
+        <div className="bg-white rounded-3xl shadow-soft overflow-hidden">
+          {shown.map((e, i) => (
+            <button key={i} onClick={() => onOpen(e.p)} className="w-full flex items-center gap-3 px-4 py-3 border-b border-neutral-100 last:border-0 text-right">
+              <div className="w-11 text-center"><div className="text-xl font-bold leading-none">{e.day}</div><div className="text-[10px] text-neutral-400">{["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"][new Date(ym.y, ym.m, e.day).getDay()]}</div></div>
+              <Avatar p={e.p} size="w-10 h-10 text-sm" />
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold truncate">{e.kind === "w" ? `💍 ${e.p.firstName}${e.b ? ` ו${e.b.firstName}` : ""}` : `🎂 ${fullName(e.p)}`}</div>
+                <div className="text-[12px] text-neutral-500">{e.kind === "w" ? `יום נישואין · ${e.age} שנים` : `יום הולדת ${e.age}${e.p.celebrateHebrew ? " · עברי" : ""}`}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      ) : <div className="text-center text-neutral-400 py-6 text-[14px]">אין אירועים {sel ? "ביום הזה" : "בחודש הזה"}</div>}
+    </div>
+  );
+}
+
+/* ---------- מתנות ותקציב ---------- */
+function GiftsView({ people, gifts, settings, onBudget, onOpen }) {
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [edit, setEdit] = useState(false), [val, setVal] = useState("");
+  const byId = Object.fromEntries(people.map((p) => [p.id, p]));
+  const ofYear = gifts.filter((g) => g.year === year);
+  const spent = ofYear.filter((g) => g.bought).reduce((s, g) => s + Number(g.price || 0), 0);
+  const planned = ofYear.filter((g) => !g.bought).reduce((s, g) => s + Number(g.price || 0), 0);
+  const budget = Number(settings.yearly_budget || 0);
+  const pct = budget ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+  // לפי חודש יום ההולדת של מקבל המתנה
+  const months = Array.from({ length: 12 }, (_, m) => ofYear.filter((g) => byId[g.person_id] && parseDate(byId[g.person_id].birthDate).getMonth() === m).reduce((s, g) => s + Number(g.price || 0), 0));
+  const maxM = Math.max(1, ...months);
+  const upcoming = people.map((p) => ({ p, i: birthdayInfo(p) })).filter((x) => x.i.days <= 45).sort((a, b) => a.i.days - b.i.days);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-center gap-3">
+        <button onClick={() => setYear(year - 1)} className="w-9 h-9 rounded-full bg-white shadow-soft grid place-items-center"><ChevronRight className="w-5 h-5" /></button>
+        <div className="text-xl font-extrabold w-20 text-center">{year}</div>
+        <button onClick={() => setYear(year + 1)} className="w-9 h-9 rounded-full bg-white shadow-soft grid place-items-center"><ChevronLeft className="w-5 h-5" /></button>
+      </div>
+
+      <div className="rounded-[28px] p-5 text-white bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg">
+        <div className="flex items-center justify-between">
+          <div className="text-sm opacity-90 flex items-center gap-1.5"><Wallet className="w-4 h-4" />תקציב מתנות {year}</div>
+          <button onClick={() => { setVal(budget || ""); setEdit(!edit); }} className="text-[13px] bg-white/20 rounded-full px-3 py-1">{budget ? "שינוי" : "הגדרת תקציב"}</button>
+        </div>
+        <div className="mt-2 text-4xl font-extrabold">{money(spent)}</div>
+        <div className="text-[14px] opacity-90">{budget ? `מתוך ${money(budget)} · נשארו ${money(Math.max(0, budget - spent))}` : "הוצאו על מתנות שנקנו"}</div>
+        {budget > 0 && <div className="mt-3 h-2.5 rounded-full bg-white/25 overflow-hidden"><div className={`h-full rounded-full ${pct >= 100 ? "bg-rose-300" : "bg-white"}`} style={{ width: `${pct}%` }} /></div>}
+        {planned > 0 && <div className="mt-2 text-[12px] opacity-85">ועוד {money(planned)} ברעיונות שעוד לא נקנו</div>}
+        {edit && (
+          <div className="mt-3 flex gap-2">
+            <input autoFocus value={val} onChange={(e) => setVal(e.target.value.replace(/[^\d]/g, ""))} inputMode="numeric" placeholder="סכום שנתי ב-₪"
+              className="flex-1 min-w-0 rounded-xl px-3 py-2 text-ink text-[16px] outline-none" />
+            <button onClick={async () => { await onBudget(val === "" ? null : +val); setEdit(false); }} className="rounded-xl bg-white text-emerald-700 font-semibold px-4">שמירה</button>
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white rounded-3xl shadow-soft p-5">
+        <div className="font-bold mb-1">לפי חודש</div>
+        <div className="text-[12px] text-neutral-500 mb-4">סכום המתנות לפי חודש יום ההולדת</div>
+        <div className="flex items-end gap-1.5 h-32">
+          {months.map((v, m) => (
+            <div key={m} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
+              {v > 0 && <div className="text-[9px] text-neutral-500">{v >= 1000 ? `${Math.round(v / 100) / 10}K` : v}</div>}
+              <div className={`w-full rounded-t-md ${m === new Date().getMonth() && year === new Date().getFullYear() ? "bg-emerald-500" : "bg-emerald-200"}`} style={{ height: `${(v / maxM) * 100}%`, minHeight: v ? 4 : 2 }} />
+              <div className="text-[9px] text-neutral-400">{MONTHS[m].slice(0, 3)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="text-[13px] font-semibold text-neutral-500 mb-2">ימי הולדת ב-45 הימים הקרובים</div>
+        <div className="bg-white rounded-3xl shadow-soft overflow-hidden">
+          {upcoming.length === 0 && <div className="p-5 text-center text-neutral-400 text-[14px]">אין ימי הולדת בקרוב</div>}
+          {upcoming.map(({ p, i }) => {
+            const g = gifts.filter((x) => x.person_id === p.id && x.year === i.next.getFullYear());
+            const bought = g.some((x) => x.bought);
+            return (
+              <button key={p.id} onClick={() => onOpen(p)} className="w-full flex items-center gap-3 px-4 py-3 border-b border-neutral-100 last:border-0 text-right">
+                <Avatar p={p} size="w-10 h-10 text-sm" />
+                <div className="flex-1 min-w-0"><div className="font-semibold truncate">{fullName(p)}</div><div className="text-[12px] text-neutral-500">{daysText(i.days)} · {shortDate(i.next)}</div></div>
+                <span className={`text-[12px] font-semibold rounded-full px-2.5 py-1 ${bought ? "bg-emerald-50 text-emerald-700" : g.length ? "bg-amber-50 text-amber-700" : "bg-rose-50 text-rose-600"}`}>
+                  {bought ? "✓ נקנתה" : g.length ? "יש רעיון" : "אין מתנה"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- התראות ---------- */
+const b64ToU8 = (b) => { const p = "=".repeat((4 - (b.length % 4)) % 4); const r = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))); };
+async function fnCall(action, extra = {}) {
+  const { data, error } = await sb.functions.invoke("bday", { body: { action, ...extra } });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context.json(); msg = j.error || msg; } catch {}
+    throw new Error(msg);
+  }
+  return data;
+}
+
+function NotifyCard({ settings, onHour }) {
+  const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const [state, setState] = useState("checking"); // checking | off | on
+  const [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!supported) return setState("off");
+    navigator.serviceWorker.getRegistration().then(async (r) => setState(r && (await r.pushManager.getSubscription()) ? "on" : "off")).catch(() => setState("off"));
+  }, []);
+  const enable = async () => {
+    setBusy(true); setMsg("");
+    try {
+      const reg = await navigator.serviceWorker.register("sw.js");
+      await navigator.serviceWorker.ready;
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") throw new Error("לא אישרת התראות. אפשר לאשר בהגדרות של האייפון ← התראות.");
+      const { publicKey } = await fnCall("key");
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(publicKey) });
+      const j = sub.toJSON();
+      const { error } = await sb.from("bday_push_subs").upsert({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: "endpoint" });
+      if (error) throw error;
+      setState("on"); setMsg("ההתראות פעילות ✓");
+    } catch (e) { setMsg(e.message); } finally { setBusy(false); }
+  };
+  const test = async () => { setBusy(true); try { const r = await fnCall("test"); setMsg(r.sent ? "נשלחה התראת בדיקה ✓" : "לא נמצא מכשיר רשום. לחץ שוב על הפעלה."); } catch (e) { setMsg(e.message); } finally { setBusy(false); } };
+  const disable = async () => {
+    const r = await navigator.serviceWorker.getRegistration(); const s = r && await r.pushManager.getSubscription();
+    if (s) { await sb.from("bday_push_subs").delete().eq("endpoint", s.endpoint); await s.unsubscribe(); }
+    setState("off"); setMsg("ההתראות כובו במכשיר הזה");
+  };
+  return (
+    <div className="bg-white rounded-3xl shadow-soft p-5">
+      <div className="font-bold text-lg mb-1 flex items-center gap-2"><Bell className="w-5 h-5 text-rose-500" />התראות</div>
+      <p className="text-[13px] text-neutral-500 mb-4">שבוע לפני ("לקנות מתנה"), יום לפני, וביום עצמו. גם לימי נישואין.</p>
+      {isIOS && !standalone ? (
+        <div className="rounded-2xl bg-amber-50 text-amber-800 p-3 text-[13px] leading-relaxed">
+          באייפון התראות עובדות רק מהאייקון במסך הבית: ב-Safari לוחצים <b>שיתוף ← הוסף למסך הבית</b>, פותחים משם, ונכנסים שוב לכאן.
+        </div>
+      ) : !supported ? (
+        <div className="text-[13px] text-neutral-500">הדפדפן הזה לא תומך בהתראות.</div>
+      ) : state === "on" ? (
+        <div className="space-y-2">
+          <div className="rounded-2xl bg-emerald-50 text-emerald-700 p-3 text-[14px] font-medium flex items-center gap-2"><Check className="w-4 h-4" />פעיל במכשיר הזה</div>
+          <button onClick={test} disabled={busy} className="w-full rounded-2xl bg-ink text-white py-3 font-semibold disabled:opacity-50">שליחת התראת בדיקה</button>
+          <button onClick={disable} className="w-full rounded-2xl bg-neutral-100 py-2.5 text-[14px]">כיבוי במכשיר הזה</button>
+        </div>
+      ) : (
+        <button onClick={enable} disabled={busy || state === "checking"} className="w-full rounded-2xl bg-ink text-white py-3 font-semibold disabled:opacity-50">{busy ? "מפעיל…" : "הפעלת התראות"}</button>
+      )}
+      <div className="mt-4 flex items-center justify-between">
+        <span className="text-[14px] text-neutral-600">שעת התזכורת</span>
+        <select value={settings.notify_hour ?? 9} onChange={(e) => onHour(+e.target.value)} className="rounded-xl bg-neutral-100 px-3 py-2 text-[15px]">
+          {Array.from({ length: 17 }, (_, i) => i + 6).map((h) => <option key={h} value={h}>{String(h).padStart(2, "0")}:00</option>)}
+        </select>
+      </div>
+      {msg && <div className="mt-3 text-[13px] text-neutral-600">{msg}</div>}
+    </div>
+  );
+}
+
+/* ---------- שיתוף ---------- */
+function ShareCard() {
+  const [members, setMembers] = useState(null), [allowed, setAllowed] = useState(true);
+  const [email, setEmail] = useState(""), [pass, setPass] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  const load = () => fnCall("members").then((r) => setMembers(r.members)).catch(() => setAllowed(false));
+  useEffect(() => { load(); }, []);
+  if (!allowed) return (
+    <div className="bg-white rounded-3xl shadow-soft p-5">
+      <div className="font-bold text-lg mb-1 flex items-center gap-2"><Share2 className="w-5 h-5 text-st-500" />רשימה משותפת</div>
+      <p className="text-[13px] text-neutral-500">הרשימה הזאת משותפת איתך. כל שינוי שלך מופיע גם אצל השני.</p>
+    </div>
+  );
+  const add = async () => {
+    setBusy(true); setMsg("");
+    try { await fnCall("add", { email, password: pass }); setEmail(""); setPass(""); setMsg("נוסף/ה ✓ עכשיו אפשר להתחבר עם האימייל והסיסמה האלה."); load(); }
+    catch (e) { setMsg(e.message); } finally { setBusy(false); }
+  };
+  const remove = async (id) => { if (!confirm("להסיר את השיתוף?")) return; try { await fnCall("remove", { id }); load(); } catch (e) { setMsg(e.message); } };
+  const input = "w-full rounded-xl bg-neutral-100 px-3 py-2.5 text-[16px] outline-none";
+  return (
+    <div className="bg-white rounded-3xl shadow-soft p-5">
+      <div className="font-bold text-lg mb-1 flex items-center gap-2"><Share2 className="w-5 h-5 text-st-500" />שיתוף עם אביגיל</div>
+      <p className="text-[13px] text-neutral-500 mb-4">יוצרים לה משתמש עם אימייל וסיסמה. היא תראה ותערוך את אותה רשימה, ותקבל התראות משלה.</p>
+      {members && members.map((m) => (
+        <div key={m.id} className="flex items-center justify-between rounded-xl bg-neutral-50 px-3 py-2 mb-2">
+          <span className="text-[14px]" dir="ltr">{m.email}</span>
+          <button onClick={() => remove(m.id)} className="text-[13px] text-rose-600">הסרה</button>
+        </div>
+      ))}
+      <div className="space-y-2">
+        <input className={input} dir="ltr" type="email" placeholder="האימייל שלה" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input className={input} dir="ltr" type="text" placeholder="סיסמה (8 תווים לפחות)" value={pass} onChange={(e) => setPass(e.target.value)} />
+        <button onClick={add} disabled={busy || !email || pass.length < 8} className="w-full rounded-2xl bg-ink text-white py-3 font-semibold disabled:opacity-40">{busy ? "מוסיף…" : "הוספה"}</button>
+      </div>
+      {msg && <div className="mt-3 text-[13px] text-neutral-600">{msg}</div>}
     </div>
   );
 }
@@ -830,6 +1253,9 @@ function App({ userId }) {
   const [q, setQ] = useState("");
   const [detailId, setDetailId] = useState(null);
   const [editing, setEditing] = useState(undefined);   // undefined = סגור, null = חדש
+  const [gifts, setGifts] = useState([]);
+  const [settings, setSettings] = useState({ yearly_budget: null, notify_hour: 9 });
+  const [ownerId, setOwnerId] = useState(userId);
   const detail = detailId && people.find((p) => p.id === detailId);
   const setDetail = (p) => setDetailId(p ? p.id : null);
 
@@ -837,6 +1263,10 @@ function App({ userId }) {
     const { data, error } = await sb.from("birthdays").select("*");
     if (error) { alert("שגיאה בטעינה: " + error.message); return; }
     const list = data.map(fromRow);
+    const [{ data: g }, { data: st }, { data: o }] = await Promise.all([
+      sb.from("bday_gifts").select("*"), sb.from("bday_settings").select("*").maybeSingle(), sb.rpc("bday_owner"),
+    ]);
+    setGifts(g || []); if (st) setSettings(st); if (o) setOwnerId(o);
     setPeople(list); setLoaded(true);
     const paths = list.map((p) => p.photoPath).filter((x) => x && !photoUrls[x]);
     if (paths.length) {
@@ -849,7 +1279,7 @@ function App({ userId }) {
   const filtered = useMemo(() => people
     .filter((p) => filter === "all" || p.family === filter || p.relation === filter)
     .filter((p) => !q.trim() || fullName(p).includes(q.trim()))
-    .map((p) => ({ p, d: birthdayInfo(p.birthDate).days }))
+    .map((p) => ({ p, d: birthdayInfo(p).days }))
     .sort((a, b) => a.d - b.d).map((x) => x.p), [people, filter, q]);
 
   const save = async (person, photo) => {
@@ -857,7 +1287,7 @@ function App({ userId }) {
     const oldPath = prev && prev.photoPath;
     let photoPath = person.photoPath || null;
     if (photo && photo.blob) {
-      const path = `${userId}/${person.id}-${Date.now()}.jpg`;
+      const path = `${ownerId}/${person.id}-${Date.now()}.jpg`;
       const { error } = await sb.storage.from(BUCKET).upload(path, photo.blob, { contentType: "image/jpeg" });
       if (error) throw new Error("העלאת התמונה נכשלה: " + error.message);
       photoPath = path;
@@ -872,7 +1302,7 @@ function App({ userId }) {
     if (person.spouseId) {
       const sp = people.find((p) => p.id === person.spouseId);
       if (sp && sp.spouseId && sp.spouseId !== person.id) await sb.from("birthdays").update({ spouse_id: null }).eq("id", sp.spouseId);
-      await sb.from("birthdays").update({ spouse_id: person.id }).eq("id", person.spouseId);
+      await sb.from("birthdays").update({ spouse_id: person.id, wedding_date: person.weddingDate || null }).eq("id", person.spouseId);
     }
     if (oldPath && oldPath !== photoPath) await sb.storage.from(BUCKET).remove([oldPath]);
     setEditing(undefined); setDetailId(prev ? person.id : null);
@@ -901,10 +1331,24 @@ function App({ userId }) {
 
   const openEdit = (p) => { setDetailId(null); setEditing(p || null); };
 
+  const giftApi = {
+    add: async (g) => { const { data, error } = await sb.from("bday_gifts").insert(g).select().single(); if (error) return alert(error.message); setGifts((l) => [...l, data]); },
+    toggle: async (g) => { const { error } = await sb.from("bday_gifts").update({ bought: !g.bought }).eq("id", g.id); if (!error) setGifts((l) => l.map((x) => x.id === g.id ? { ...x, bought: !g.bought } : x)); },
+    remove: async (g) => { const { error } = await sb.from("bday_gifts").delete().eq("id", g.id); if (!error) setGifts((l) => l.filter((x) => x.id !== g.id)); },
+  };
+  const saveSettings = async (patch) => {
+    const next = { ...settings, ...patch };
+    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour });
+    if (error) return alert(error.message);
+    setSettings(next);
+  };
+
   const TABS = [
     { id: "birthdays", label: "ימי הולדת", icon: Cake },
-    { id: "tree", label: "עץ משפחה", icon: Network },
-    { id: "data", label: "ניהול", icon: Settings },
+    { id: "calendar", label: "לוח", icon: CalendarIcon },
+    { id: "tree", label: "עץ", icon: Network },
+    { id: "gifts", label: "מתנות", icon: Gift },
+    { id: "data", label: "הגדרות", icon: Settings },
   ];
 
   if (!loaded) return <div className="min-h-screen grid place-items-center text-neutral-400">טוען…</div>;
@@ -944,6 +1388,7 @@ function App({ userId }) {
                 action={<button onClick={() => openEdit(null)} className="mt-6 rounded-2xl bg-ink text-white px-6 py-3 font-semibold inline-flex items-center gap-2"><Plus className="w-4 h-4" />הוסף בן משפחה</button>} />
             ) : <>
               <UpcomingBanner people={people} onOpen={setDetail} />
+              <AnniversaryStrip people={people} onOpen={setDetail} />
               <div className="space-y-3">
                 <div className="relative">
                   <Search className="w-4 h-4 text-neutral-400 absolute right-4 top-1/2 -translate-y-1/2" />
@@ -966,15 +1411,20 @@ function App({ userId }) {
           </div>
         )}
         {tab === "tree" && <FamilyTree people={people} onOpen={setDetail} />}
-        {tab === "data" && <DataPanel people={people} onImport={importData} onEdit={openEdit} onLogout={() => sb.auth.signOut()} />}
+        {tab === "calendar" && <CalendarView people={people} onOpen={setDetail} />}
+        {tab === "gifts" && <GiftsView people={people} gifts={gifts} settings={settings} onBudget={(v) => saveSettings({ yearly_budget: v })} onOpen={setDetail} />}
+        {tab === "data" && <div className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2"><NotifyCard settings={settings} onHour={(h) => saveSettings({ notify_hour: h })} /><ShareCard /></div>
+          <DataPanel people={people} onImport={importData} onEdit={openEdit} onLogout={() => sb.auth.signOut()} />
+        </div>}
       </main>
 
       {/* ניווט תחתון בנייד – זכוכית בסגנון אפל */}
       <nav className="md:hidden fixed inset-x-0 bottom-0 z-40 px-5 pointer-events-none"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 10px)" }}>
-        <div className="glass-bar pointer-events-auto mx-auto max-w-sm rounded-full p-1.5 grid grid-cols-3 relative">
+        <div className="glass-bar pointer-events-auto mx-auto max-w-md rounded-full p-1.5 grid grid-cols-5 relative">
           <div className="glass-pill absolute top-1.5 bottom-1.5 rounded-full transition-all duration-300 ease-[cubic-bezier(.2,.8,.2,1)]"
-            style={{ width: "calc((100% - 12px) / 3)", right: `calc(6px + ${TABS.findIndex((t) => t.id === tab)} * (100% - 12px) / 3)` }} />
+            style={{ width: "calc((100% - 12px) / 5)", right: `calc(6px + ${TABS.findIndex((t) => t.id === tab)} * (100% - 12px) / 5)` }} />
           {TABS.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
               className={`relative z-10 flex flex-col items-center gap-0.5 py-1.5 text-[10.5px] font-semibold transition-colors ${tab === t.id ? "text-st-600" : "text-neutral-700"}`}>
@@ -984,7 +1434,7 @@ function App({ userId }) {
         </div>
       </nav>
 
-      {detail && <DetailModal p={detail} people={people} onClose={() => setDetail(null)} onEdit={openEdit} />}
+      {detail && <DetailModal p={detail} people={people} gifts={gifts} giftApi={giftApi} onClose={() => setDetail(null)} onEdit={openEdit} />}
       {editing !== undefined && <EditModal initial={editing} people={people} onClose={() => setEditing(undefined)} onSave={save} onDelete={remove} />}
     </div>
     </PhotoCtx.Provider>
