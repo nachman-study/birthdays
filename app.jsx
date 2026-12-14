@@ -1244,14 +1244,15 @@ function Login() {
 }
 
 function Root() {
-  const [session, setSession] = useState(undefined);
+  // פתיחה מיידית: אם כבר התחברנו בעבר, נכנסים ישר לאפליקציה בלי לחכות לאימות מול השרת
+  const [session, setSession] = useState(() => { try { const c = JSON.parse(localStorage.getItem("bd-user") || "null"); return c ? { user: c, optimistic: true } : undefined; } catch { return undefined; } });
   useEffect(() => {
     const cached = () => { try { return JSON.parse(localStorage.getItem("bd-user") || "null"); } catch { return null; } };
     const apply = (s) => {
       if (s) { try { localStorage.setItem("bd-user", JSON.stringify({ id: s.user.id, email: s.user.email })); } catch {} setSession(s); }
       else { const c = cached(); setSession(!navigator.onLine && c ? { user: c, offline: true } : null); }
     };
-    sb.auth.getSession().then(({ data }) => apply(data.session)).catch(() => apply(null));
+    sb.auth.getSession().then(({ data }) => { if (data.session || navigator.onLine || !cached()) apply(data.session); }).catch(() => { if (!cached()) apply(null); });
     const { data } = sb.auth.onAuthStateChange((e, s) => { if (e === "SIGNED_OUT") { try { localStorage.removeItem("bd-user"); localStorage.removeItem("bd-data"); } catch {} setSession(null); } else apply(s); });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -1347,7 +1348,7 @@ function App({ userId, email }) {
       if (cache) (signed || []).forEach(async (sg) => { try { if (!sg.signedUrl) return; const r = await fetch(sg.signedUrl); if (r.ok) await cache.put("/photo/" + encodeURIComponent(sg.path), r); } catch {} });
     }
   };
-  useEffect(() => { load().then(() => { if (navigator.onLine) prepareOffline(true); }); }, []);
+  useEffect(() => { load().then(() => { if (navigator.onLine) setTimeout(() => prepareOffline(true), 4000); }); }, []);
   useEffect(() => { const on = () => load(); window.addEventListener("online", on); const off = () => setOffline(true); window.addEventListener("offline", off); return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); }; }, []);
   const needNet = () => { if (offline || !navigator.onLine) { alert("אין חיבור לאינטרנט. במצב הזה אפשר רק לצפות."); return true; } return false; };
 
