@@ -1,10 +1,7 @@
 // קובץ רקע: עבודה בלי אינטרנט + התראות
-const SHELL = "bd-shell-v1";
-const CORE = ["./", "index.html", "manifest.json", "icon-192.png", "apple-touch-icon.png",
-  "https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js",
-  "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js",
-  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
-  "https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"];
+const SHELL = "bd-shell-v2";
+const CORE = ["./", "index.html", "app.js", "manifest.json", "icon-192.png", "apple-touch-icon.png",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
@@ -26,7 +23,10 @@ self.addEventListener("fetch", (e) => {
     }
     try {                                          // האתר עצמו: רשת קודם (כדי שעדכונים יגיעו), ואם אין – מהמכשיר
       const x = await fetch(r);
-      if (x && x.ok) cache.put(r, x.clone());
+      if (x && x.ok) {
+        for (const k of await cache.keys()) if (new URL(k.url).pathname === u.pathname && k.url !== r.url) await cache.delete(k);
+        cache.put(r, x.clone());
+      }
       return x;
     } catch {
       return (await cache.match(r, { ignoreSearch: true })) || (r.mode === "navigate" ? await cache.match("index.html") : null) || Response.error();
