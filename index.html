@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ימי הולדת">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>ימי הולדת</title>
+<style>
+:root{
+  --bg:#f2f2f7;--card:#fff;--text:#000;--sub:#8e8e93;--sep:rgba(60,60,67,.18);
+  --blue:#007aff;--red:#ff3b30;--orange:#ff9500;--green:#34c759;--fill:rgba(118,118,128,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#000;--card:#1c1c1e;--text:#fff;--sub:#8e8e93;--sep:rgba(84,84,88,.6);
+  --blue:#0a84ff;--red:#ff453a;--orange:#ff9f0a;--green:#30d158;--fill:rgba(118,118,128,.24);}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 32px)}
+header{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+h1{font-size:34px;font-weight:700;margin:4px 0 12px;letter-spacing:.2px}
+.linkbtn{background:none;border:0;color:var(--blue);font-size:17px;padding:8px 0;cursor:pointer}
+.plus{font-size:28px;line-height:1;font-weight:400}
+.section-title{font-size:13px;color:var(--sub);text-transform:uppercase;margin:22px 16px 6px}
+.group{background:var(--card);border-radius:10px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;position:relative;cursor:pointer}
+.row+.row::before{content:"";position:absolute;top:0;left:0;right:60px;border-top:.5px solid var(--sep)}
+.avatar{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;
+  color:#fff;font-weight:600;font-size:16px}
+.info{flex:1;min-width:0}
+.name{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:15px;color:var(--sub);margin-top:2px}
+.days{text-align:center;flex:none;min-width:52px}
+.days b{display:block;font-size:22px;font-weight:600}
+.days span{font-size:12px;color:var(--sub)}
+.today .days b{color:var(--red)} .soon .days b{color:var(--orange)}
+.hero{background:var(--card);border-radius:12px;padding:16px;margin-top:4px}
+.hero .t{font-size:13px;color:var(--sub);margin-bottom:6px}
+.hero .n{font-size:22px;font-weight:600}
+.hero .d{font-size:15px;color:var(--sub);margin-top:4px}
+.empty{text-align:center;color:var(--sub);padding:48px 16px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:600;
+  background:var(--blue);color:#fff;cursor:pointer;margin-top:16px}
+.btn.secondary{background:var(--fill);color:var(--blue)}
+.btn.danger{background:var(--fill);color:var(--red)}
+.btn:disabled{opacity:.5}
+.field{display:flex;align-items:center;padding:0 16px;min-height:44px;position:relative}
+.field+.field::before{content:"";position:absolute;top:0;left:0;right:16px;border-top:.5px solid var(--sep)}
+.field label{width:96px;flex:none}
+.field input,.field select,.field textarea{flex:1;border:0;background:none;color:var(--text);
+  font:inherit;padding:11px 0;outline:none;min-width:0;text-align:right}
+.field textarea{resize:none;min-height:80px}
+.field.top{align-items:flex-start}.field.top label{padding-top:11px}
+.toggle{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill);
+  position:relative;flex:none!important;cursor:pointer;transition:.2s;padding:0!important}
+.toggle::after{content:"";position:absolute;top:2px;right:2px;width:27px;height:27px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.2s}
+.toggle:checked{background:var(--green)}.toggle:checked::after{right:22px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.25s;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--bg);
+  border-radius:12px 12px 0 0;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  z-index:11;max-height:92vh;overflow:auto;padding:8px 16px calc(env(safe-area-inset-bottom) + 20px)}
+.open .sheet-bg{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.sheet-head h2{font-size:17px;font-weight:600;margin:0}
+.note{font-size:13px;color:var(--sub);margin:8px 16px 0;line-height:1.4}
+.err{color:var(--red);font-size:15px;margin:10px 16px 0;min-height:1em}
+.hidden{display:none!important}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.profile{text-align:center;padding:8px 0 4px}
+.big-avatar{width:120px;height:120px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;
+  color:#fff;font-size:48px;font-weight:600;overflow:hidden}
+.big-avatar img{width:100%;height:100%;object-fit:cover}
+.profile .pn{font-size:28px;font-weight:700}
+.profile .pr{font-size:15px;color:var(--sub);margin-top:4px}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;position:relative;gap:12px}
+.stat+.stat::before{content:"";position:absolute;top:0;left:0;right:16px;border-top:.5px solid var(--sep)}
+.stat .k{color:var(--text);flex:none}.stat .v{color:var(--sub);text-align:left}
+.gift{padding:12px 16px;white-space:pre-wrap;color:var(--text);line-height:1.4}
+.photo-pick{display:flex;align-items:center;gap:14px;padding:10px 16px}
+.photo-pick .avatar{width:64px;height:64px;font-size:24px}
+.photo-actions{display:flex;flex-direction:column;align-items:flex-start}
+.search{width:100%;border:0;border-radius:10px;background:var(--fill);color:var(--text);
+  font:inherit;padding:8px 12px;outline:none;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- התחברות -->
+  <section id="login" class="hidden">
+    <h1>ימי הולדת</h1>
+    <div class="group">
+      <div class="field"><label>אימייל</label><input id="email" type="email" autocomplete="email" dir="ltr"></div>
+      <div class="field"><label>סיסמה</label><input id="pass" type="password" autocomplete="current-password" dir="ltr"></div>
+    </div>
+    <p class="note">אותו משתמש וסיסמה כמו באתר "מסלול".</p>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" id="loginBtn">התחברות</button>
+    <button class="btn secondary" id="forgotBtn">שכחתי סיסמה</button>
+  </section>
+
+  <!-- ראשי -->
+  <section id="main" class="hidden">
+    <header>
+      <button class="linkbtn" id="menuBtn">אפשרויות</button>
+      <button class="linkbtn plus" id="addBtn" aria-label="הוספה">+</button>
+    </header>
+    <h1>ימי הולדת</h1>
+    <input class="search" id="search" type="search" placeholder="חיפוש">
+    <div id="hero"></div>
+    <div id="lists"></div>
+  </section>
+</div>
+
+<!-- גיליון הוספה/עריכה -->
+<div id="editSheet">
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet">
+    <div class="sheet-head">
+      <button class="linkbtn" data-close>ביטול</button>
+      <h2 id="editTitle">יום הולדת חדש</h2>
+      <button class="linkbtn" id="saveBtn" style="font-weight:600">שמירה</button>
+    </div>
+    <div class="group">
+      <div class="photo-pick">
+        <div class="avatar" id="fAvatar"></div>
+        <div class="photo-actions">
+          <label class="linkbtn" for="fPhoto" style="padding:4px 0">בחירת תמונה</label>
+          <button class="linkbtn hidden" id="fPhotoDel" style="padding:4px 0;color:var(--red)">הסרת תמונה</button>
+        </div>
+        <input id="fPhoto" type="file" accept="image/*" class="hidden">
+      </div>
+    </div>
+    <div class="group" style="margin-top:20px">
+      <div class="field"><label>שם</label><input id="fName" maxlength="80" placeholder="למשל: אמא"></div>
+      <div class="field"><label>תאריך</label><input id="fDate" type="date"></div>
+      <div class="field"><label>שנה ידועה</label><span style="flex:1"></span><input id="fYear" type="checkbox" class="toggle" checked></div>
+      <div class="field"><label>קרבה</label>
+        <select id="fRel"><option>משפחה</option><option>חברים</option><option>עבודה</option><option>אחר</option></select></div>
+      <div class="field top"><label>רעיונות למתנה</label><textarea id="fGift" maxlength="1000" placeholder="אופציונלי"></textarea></div>
+    </div>
+    <p class="note">אם השנה לא ידועה, בחר תאריך כלשהו עם היום והחודש הנכונים וכבה את "שנה ידועה".</p>
+    <div class="err" id="editErr"></div>
+    <button class="btn danger hidden" id="delBtn">מחיקה</button>
+  </div>
+</div>
+
+<!-- כרטיס אדם -->
+<div id="profileSheet">
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet">
+    <div class="sheet-head"><button class="linkbtn" data-close>סגירה</button><span></span>
+      <button class="linkbtn" id="pEdit">עריכה</button></div>
+    <div id="pBody"></div>
+    <button class="btn secondary" id="pIcs">הוספה ליומן</button>
+  </div>
+</div>
+
+<!-- גיליון אפשרויות -->
+<div id="menuSheet">
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet">
+    <div class="sheet-head"><span></span><h2>אפשרויות</h2><button class="linkbtn" data-close>סיום</button></div>
+    <button class="btn" id="icsBtn">הוספת כולם ליומן</button>
+    <p class="note">מוריד קובץ יומן: כל יום הולדת חוזר כל שנה, עם תזכורת שבוע לפני ב-9:00 ("לקנות מתנה") וביום עצמו ב-9:00 ("להגיד מזל טוב"). באייפון: פתח את האתר ב-Safari, לחץ כאן ואז "הוסף הכל". אחרי שמוסיפים אנשים חדשים, מוסיפים שוב רק אותם (לחיצה על אדם ← "הוספה ליומן").</p>
+    <button class="btn secondary" id="logoutBtn">התנתקות</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://xxezbdryqyytsidsqskp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0hN4mzpIJbJiUA7MWMYnUA_JXmeaLCC";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+let people = [], editing = null, viewing = null, uid = null;
+let photoUrls = {};            // photo_path -> signed url
+let newPhoto = null;           // Blob שנבחר בעריכה
+let removePhoto = false;
+const BUCKET = "birthday-photos";
+const COLORS = ["#ff3b30","#ff9500","#34c759","#00c7be","#007aff","#5856d6","#af52de","#ff2d55"];
+const MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isLeap = y => (y%4===0 && y%100!==0) || y%400===0;
+
+function parts(d){ const [y,m,dd] = d.split("-").map(Number); return {y,m,d:dd}; }
+
+// היום הבא + ימים שנשארו + גיל שיחגגו
+function nextInfo(p){
+  const {y,m,d} = parts(p.birth_date);
+  const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let year = today.getFullYear();
+  const make = yr => new Date(yr, m-1, (m===2 && d===29 && !isLeap(yr)) ? 28 : d);
+  let next = make(year);
+  if (next < today) { year++; next = make(year); }
+  const days = Math.round((next - today) / 86400000);
+  return { next, days, age: p.year_known ? year - y : null };
+}
+
+function render(){
+  const q = $("search").value.trim();
+  const list = people.map(p => ({...p, ...nextInfo(p)}))
+    .filter(p => !q || p.name.includes(q) || (p.relation||"").includes(q))
+    .sort((a,b) => a.days - b.days || a.name.localeCompare(b.name, "he"));
+
+  if (!people.length){
+    $("hero").innerHTML = "";
+    $("lists").innerHTML = `<div class="empty">עוד אין כאן אף אחד.<br>לחץ על + כדי להוסיף את הראשון.</div>`;
+    return;
+  }
+  const first = list[0];
+  $("hero").innerHTML = (!q && first) ? `<div class="hero">
+      <div class="t">${first.days===0 ? "היום! 🎉" : "הבא בתור"}</div>
+      <div class="n">${esc(first.name)}</div>
+      <div class="d">${first.days===0 ? "זה הזמן להגיד מזל טוב" : first.days===1 ? "מחר" : `בעוד ${first.days} ימים`}
+        ${first.age!==null ? ` · יחגוג/תחגוג ${first.age}` : ""}
+        ${first.days>0 && first.days<=7 ? " · לא לשכוח מתנה 🎁" : ""}</div></div>` : "";
+
+  const groups = [
+    ["השבוע", list.filter(p => p.days <= 7)],
+    ["החודש הקרוב", list.filter(p => p.days > 7 && p.days <= 31)],
+    ["בהמשך", list.filter(p => p.days > 31)],
+  ].filter(g => g[1].length);
+
+  $("lists").innerHTML = groups.map(([title, arr]) => `
+    <div class="section-title">${title}</div>
+    <div class="group">${arr.map(row).join("")}</div>`).join("") ||
+    `<div class="empty">לא נמצאו תוצאות</div>`;
+}
+
+const colorOf = name => COLORS[[...name].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];
+function avatarInner(p){
+  const url = p.photo_path && photoUrls[p.photo_path];
+  return url ? `<img src="${esc(url)}" alt="">` : esc([...p.name][0] || "?");
+}
+
+function row(p){
+  const {m,d} = parts(p.birth_date);
+  const cls = p.days===0 ? "today" : p.days<=7 ? "soon" : "";
+  const meta = [`${d} ב${MONTHS[m-1]}`, p.age!==null ? `יהיה ${p.age}` : null, p.relation].filter(Boolean).join(" · ");
+  return `<div class="row ${cls}" data-id="${p.id}">
+    <div class="avatar" style="background:${colorOf(p.name)}">${avatarInner(p)}</div>
+    <div class="info"><div class="name">${esc(p.name)}</div><div class="meta">${esc(meta)}</div></div>
+    <div class="days">${p.days===0 ? "<b>🎂</b><span>היום</span>" : `<b>${p.days}</b><span>ימים</span>`}</div>
+  </div>`;
+}
+
+async function load(){
+  const { data, error } = await sb.from("birthdays").select("*");
+  if (error) { $("lists").innerHTML = `<div class="empty">שגיאה בטעינה: ${esc(error.message)}</div>`; return; }
+  people = data;
+  const paths = data.map(p => p.photo_path).filter(p => p && !photoUrls[p]);
+  if (paths.length){
+    const { data: signed } = await sb.storage.from(BUCKET).createSignedUrls(paths, 60*60*24);
+    (signed || []).forEach(s => { if (s.signedUrl) photoUrls[s.path] = s.signedUrl; });
+  }
+  render();
+  if (viewing) { const p = people.find(x => x.id === viewing.id); if (p) openProfile(p); }
+}
+
+// ---------- גיל מדויק ----------
+function exactAge(birth){
+  const {y,m,d} = parts(birth);
+  const now = new Date();
+  let Y = now.getFullYear() - y, M = now.getMonth() + 1 - m, D = now.getDate() - d;
+  if (D < 0) { M--; D += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+  if (M < 0) { Y--; M += 12; }
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const totalDays = Math.round((today - new Date(y, m-1, d)) / 86400000);
+  return { Y, M, D, totalDays };
+}
+const plural = (n, one, many) => n === 1 ? one : `${n} ${many}`;
+const WEEKDAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+
+function openProfile(p){
+  viewing = p;
+  const info = nextInfo(p);
+  const {y,m,d} = parts(p.birth_date);
+  const stats = [];
+  stats.push(["תאריך לידה", p.year_known ? `${d} ב${MONTHS[m-1]} ${y}` : `${d} ב${MONTHS[m-1]}`]);
+  if (p.year_known){
+    const a = exactAge(p.birth_date);
+    const pieces = [plural(a.Y,"שנה אחת","שנים"), plural(a.M,"חודש אחד","חודשים"), plural(a.D,"יום אחד","ימים")]
+      .filter((_,i) => [a.Y,a.M,a.D][i] > 0);
+    stats.push(["גיל מדויק", pieces.length ? pieces.join(", ") : "נולד היום"]);
+    stats.push(["ימים מאז הלידה", a.totalDays.toLocaleString("he-IL")]);
+  }
+  stats.push(["יום ההולדת הבא", info.days === 0 ? "היום! 🎂" :
+    `יום ${WEEKDAYS[info.next.getDay()]}, ${info.next.getDate()} ב${MONTHS[info.next.getMonth()]}`]);
+  if (info.days > 0) stats.push(["נשארו", info.days === 1 ? "יום אחד (מחר)" : `${info.days} ימים`]);
+  if (info.age !== null) stats.push([info.days === 0 ? "חוגג/ת היום" : "יחגוג/תחגוג", `${info.age}`]);
+
+  $("pBody").innerHTML = `
+    <div class="profile">
+      <div class="big-avatar" style="background:${colorOf(p.name)}">${avatarInner(p)}</div>
+      <div class="pn">${esc(p.name)}</div>
+      ${p.relation ? `<div class="pr">${esc(p.relation)}</div>` : ""}
+    </div>
+    <div class="group" style="margin-top:16px">
+      ${stats.map(([k,v]) => `<div class="stat"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join("")}
+    </div>
+    ${p.gift_ideas ? `<div class="section-title">רעיונות למתנה 🎁</div><div class="group"><div class="gift">${esc(p.gift_ideas)}</div></div>` : ""}`;
+  open("profileSheet");
+}
+$("pEdit").onclick = () => { close("profileSheet"); setTimeout(() => openEdit(viewing), 250); };
+$("pIcs").onclick = () => downloadIcs([viewing], viewing.name);
+
+// ---------- תמונה: הקטנה לפני העלאה ----------
+function shrink(file, max = 600){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? res(b) : rej(new Error("שגיאה בתמונה")), "image/jpeg", 0.85);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => rej(new Error("לא הצלחתי לקרוא את התמונה"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+function setEditAvatar(url, name){
+  const a = $("fAvatar");
+  a.style.background = colorOf(name || "?");
+  a.innerHTML = url ? `<img src="${esc(url)}" alt="">` : esc([...(name || "?")][0] || "?");
+  $("fPhotoDel").classList.toggle("hidden", !url);
+}
+$("fPhoto").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try { newPhoto = await shrink(f); removePhoto = false; setEditAvatar(URL.createObjectURL(newPhoto), $("fName").value); }
+  catch (err) { $("editErr").textContent = err.message; }
+};
+$("fPhotoDel").onclick = () => { newPhoto = null; removePhoto = true; setEditAvatar(null, $("fName").value); };
+$("fName").oninput = () => { if (!$("fAvatar").querySelector("img")) setEditAvatar(null, $("fName").value); };
+
+// ---------- גיליונות ----------
+const open = id => $(id).classList.add("open");
+const close = id => $(id).classList.remove("open");
+document.querySelectorAll("[data-close]").forEach(el =>
+  el.onclick = () => { close("editSheet"); close("menuSheet"); close("profileSheet"); viewing = null; });
+
+function openEdit(p){
+  editing = p || null;
+  $("editTitle").textContent = p ? "עריכה" : "יום הולדת חדש";
+  $("fName").value = p?.name || "";
+  $("fDate").value = p?.birth_date || "";
+  $("fYear").checked = p ? p.year_known : true;
+  $("fRel").value = p?.relation || "משפחה";
+  $("fGift").value = p?.gift_ideas || "";
+  $("editErr").textContent = "";
+  $("delBtn").classList.toggle("hidden", !p);
+  $("delBtn").textContent = "מחיקה";
+  newPhoto = null; removePhoto = false;
+  setEditAvatar(p && p.photo_path ? photoUrls[p.photo_path] : null, p?.name);
+  open("editSheet");
+  if (!p) setTimeout(()=>$("fName").focus(), 300);
+}
+
+$("addBtn").onclick = () => openEdit();
+$("menuBtn").onclick = () => open("menuSheet");
+$("lists").onclick = e => { const r = e.target.closest(".row"); if (r) openProfile(people.find(p => p.id === r.dataset.id)); };
+$("hero").onclick = () => { const q = $("search").value.trim(); if (!q && people.length){
+  const first = people.map(p => ({...p, ...nextInfo(p)})).sort((a,b) => a.days - b.days)[0];
+  openProfile(people.find(p => p.id === first.id)); } };
+$("search").oninput = render;
+
+$("saveBtn").onclick = async () => {
+  const rec = { name: $("fName").value.trim(), birth_date: $("fDate").value,
+    year_known: $("fYear").checked, relation: $("fRel").value, gift_ideas: $("fGift").value.trim() || null };
+  if (!rec.name) return $("editErr").textContent = "צריך שם";
+  if (!rec.birth_date) return $("editErr").textContent = "צריך תאריך";
+  $("saveBtn").disabled = true;
+  try {
+    const id = editing ? editing.id : crypto.randomUUID();
+    const oldPath = editing?.photo_path || null;
+    if (newPhoto){
+      const path = `${uid}/${id}-${Date.now()}.jpg`;
+      const { error: upErr } = await sb.storage.from(BUCKET).upload(path, newPhoto, { contentType: "image/jpeg" });
+      if (upErr) throw new Error("העלאת התמונה נכשלה: " + upErr.message);
+      rec.photo_path = path;
+    } else if (removePhoto) rec.photo_path = null;
+
+    const { error } = editing
+      ? await sb.from("birthdays").update(rec).eq("id", id)
+      : await sb.from("birthdays").insert({ ...rec, id });
+    if (error) throw new Error("השמירה נכשלה: " + error.message);
+    if (oldPath && (newPhoto || removePhoto)) await sb.storage.from(BUCKET).remove([oldPath]);
+    close("editSheet"); viewing = editing ? { id } : null; load();
+  } catch (err) { $("editErr").textContent = err.message; }
+  finally { $("saveBtn").disabled = false; }
+};
+
+$("delBtn").onclick = async () => {
+  if ($("delBtn").textContent === "מחיקה") { $("delBtn").textContent = "ללחוץ שוב לאישור מחיקה"; return; }
+  const { error } = await sb.from("birthdays").delete().eq("id", editing.id);
+  if (error) return $("editErr").textContent = error.message;
+  if (editing.photo_path) await sb.storage.from(BUCKET).remove([editing.photo_path]);
+  close("editSheet"); viewing = null; load();
+};
+
+// ---------- ייצוא ליומן (.ics) ----------
+function icsEscape(s){ return String(s).replace(/\\/g,"\\\\").replace(/[,;]/g, m=>"\\"+m).replace(/\n/g,"\\n"); }
+function pad(n){ return String(n).padStart(2,"0"); }
+
+function buildIcs(list){
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Nachman//Birthdays//HE","CALSCALE:GREGORIAN","X-WR-CALNAME:ימי הולדת"];
+  const stamp = new Date().toISOString().replace(/[-:]/g,"").split(".")[0] + "Z";
+  for (const p of list){
+    const {y,m,d} = parts(p.birth_date);
+    const startY = p.year_known ? y : new Date().getFullYear();
+    const leapDay = m===2 && d===29;
+    const sy = leapDay ? (isLeap(startY) ? startY : startY + (4 - startY % 4)) : startY;
+    const start = `${sy}${pad(m)}${pad(d)}`;
+    const endDate = new Date(Date.UTC(sy, m-1, d+1));
+    const end = `${endDate.getUTCFullYear()}${pad(endDate.getUTCMonth()+1)}${pad(endDate.getUTCDate())}`;
+    const title = `🎂 יום הולדת ל${p.name}`;
+    let desc = p.gift_ideas ? `רעיונות למתנה: ${p.gift_ideas}` : "";
+    L.push("BEGIN:VEVENT", `UID:${p.id}@birthdays`, `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${start}`, `DTEND;VALUE=DATE:${end}`,
+      leapDay ? "RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1" : "RRULE:FREQ=YEARLY",
+      `SUMMARY:${icsEscape(title)}`);
+    if (desc) L.push(`DESCRIPTION:${icsEscape(desc)}`);
+    L.push("TRANSP:TRANSPARENT",
+      // שבוע לפני, 9:00
+      "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${icsEscape("🎁 עוד שבוע יום הולדת ל" + p.name + " – לקנות מתנה")}`,"TRIGGER:-P6DT15H","END:VALARM",
+      // ביום עצמו, 9:00
+      "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${icsEscape("🎂 היום יום הולדת ל" + p.name + " – להגיד מזל טוב!")}`,"TRIGGER:PT9H","END:VALARM",
+      "END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  return L.join("\r\n");
+}
+
+function downloadIcs(list, name){
+  if (!list.length) return;
+  const blob = new Blob([buildIcs(list)], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = (name ? name : "ימי-הולדת") + ".ics";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+$("icsBtn").onclick = () => downloadIcs(people);
+
+// ---------- התחברות ----------
+$("loginBtn").onclick = async () => {
+  $("loginErr").textContent = "";
+  $("loginBtn").disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("pass").value });
+  $("loginBtn").disabled = false;
+  if (error) $("loginErr").textContent = "האימייל או הסיסמה לא נכונים";
+};
+$("pass").onkeydown = e => { if (e.key === "Enter") $("loginBtn").click(); };
+$("forgotBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return $("loginErr").textContent = "כתוב קודם את האימייל";
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+  $("loginErr").textContent = error ? error.message : "נשלח אליך מייל לאיפוס סיסמה";
+};
+$("logoutBtn").onclick = async () => { await sb.auth.signOut(); close("menuSheet"); };
+
+function show(session){
+  $("login").classList.toggle("hidden", !!session);
+  $("main").classList.toggle("hidden", !session);
+  uid = session?.user?.id || null;
+  if (session) load(); else { people = []; photoUrls = {}; }
+}
+sb.auth.onAuthStateChange((_e, session) => show(session));
+</script>
+</body>
+</html>
