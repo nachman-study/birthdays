@@ -109,6 +109,11 @@ input,select,textarea{font:inherit;color:inherit}
 .seg-thumb{position:absolute;top:2px;bottom:2px;right:2px;width:calc((100% - 4px)/var(--n));border-radius:8px;background:var(--card);
   box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);transform:translateX(calc(var(--i) * -100%));transition:transform .3s cubic-bezier(.3,.7,.4,1)}
 :root[data-theme=dark] .seg-thumb{background:#636366}
+.cal-swipe{touch-action:pan-y;min-height:60vh}
+.slide-next{animation:slN .28s cubic-bezier(.2,.8,.3,1)}
+.slide-prev{animation:slP .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes slN{from{opacity:0;transform:translateX(-28px)}}
+@keyframes slP{from{opacity:0;transform:translateX(28px)}}
 .seg-top{margin:14px 0 4px}
 .seg-top .seg{margin:0}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 0}
@@ -325,7 +330,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261214211556";
+window.BUILD = "20261214211635";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -904,8 +909,17 @@ function CalendarView({ people, onOpen }) {
       return `${a === b ? a : `${a} – ${b}`} ${y}`;
     } catch { return ""; }
   })();
+  const [dir, setDir] = useState(0);
+  const touch = useRef(null);
+  const swipe = (d) => { setDir(d); move(d); };
+  const onTS = (e) => { const t0 = e.touches[0]; touch.current = { x: t0.clientX, y: t0.clientY }; };
+  const onTE = (e) => {
+    const st = touch.current; touch.current = null; if (!st) return;
+    const t1 = e.changedTouches[0], dx = t1.clientX - st.x, dy = t1.clientY - st.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) swipe(dx < 0 ? 1 : -1);
+  };
   return (
-    <>
+    <div className="cal-swipe" onTouchStart={onTS} onTouchEnd={onTE}>
       <div className="card cal">
         <div className="cal-head">
           <div>
@@ -913,13 +927,13 @@ function CalendarView({ people, onOpen }) {
             <div className="cal-heb">{hebRange}</div>
           </div>
           <div className="cal-nav">
-            <button onClick={() => move(-1)} className="icon-btn"><Ico n="chevR" size={20} stroke={2.6} /></button>
+            <button onClick={() => swipe(-1)} className="icon-btn"><Ico n="chevR" size={20} stroke={2.6} /></button>
             <button onClick={() => { setYm({ y: t.getFullYear(), m: t.getMonth() }); setSel(t.getDate()); }} className="today-btn">היום</button>
-            <button onClick={() => move(1)} className="icon-btn"><Ico n="chevL" size={20} stroke={2.6} /></button>
+            <button onClick={() => swipe(1)} className="icon-btn"><Ico n="chevL" size={20} stroke={2.6} /></button>
           </div>
         </div>
         <div className="cal-grid wd">{["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"].map((d) => <div key={d}>{d}</div>)}</div>
-        <div className="cal-grid">
+        <div className={`cal-grid ${dir ? (dir > 0 ? "slide-next" : "slide-prev") : ""}`} key={`${ym.y}-${ym.m}`}>
           {cells.map((d, i) => {
             if (!d) return <div key={"e" + i} />;
             const de = ev.filter((e) => e.day === d), on = sel === d;
@@ -940,7 +954,7 @@ function CalendarView({ people, onOpen }) {
             sub={e.kind === "w" ? `💍 יום נישואין · ${e.age} שנים` : `🎂 יום הולדת ${e.age}${isHeb(e.p) ? " · עברי" : ""}`} />
         )) : <div className="row"><span className="row-sub">אין אירועים {sel ? "ביום הזה" : "בחודש הזה"}</span></div>}
       </Section>
-    </>
+    </div>
   );
 }
 
