@@ -330,7 +330,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261215010601";
+window.BUILD = "20261215010801";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -434,6 +434,23 @@ function birthdayInfo(p) {
     ? hebParts(next).year - hebParts(addDays(b, p.afterSunset ? 1 : 0)).year
     : next.getFullYear() - b.getFullYear();
   return { next, days, age, nextAge, thisMonth: next.getMonth() === today.getMonth() && days <= 31 };
+}
+/** בר/בת מצווה: גיל 13 לבן, 12 לבת – לפי התאריך העברי */
+function mitzvahInfo(p) {
+  if (!p.gender) return null;
+  const target = p.gender === "m" ? 13 : 12, today = startOfToday();
+  const cur = birthdayInfo(p);
+  if (cur.nextAge > target) return null;
+  let next = cur.next, age = cur.nextAge, g = 0;
+  while (age < target && g++ < 20) { next = nextOcc(p.birthDate, addDays(next, 1), true, p.afterSunset); age++; }
+  return { next, days: Math.round((next - today) / 86400000), kind: p.gender === "m" ? "בר מצווה" : "בת מצווה" };
+}
+function sendGreeting(p) {
+  const i = birthdayInfo(p);
+  const text = `מזל טוב ${p.firstName}! 🎉 יום הולדת ${i.days === 0 ? i.nextAge : i.age} שמח! שתהיה לך שנה מדהימה, מלאה בשמחה, בריאות והצלחה. אוהבים אותך ❤️`;
+  let num = String(p.phone || "").replace(/[^\d+]/g, "").replace(/^\+/, "");
+  if (num.startsWith("00")) num = num.slice(2); else if (num.startsWith("0")) num = "972" + num.slice(1);
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, "_blank");
 }
 const shortDate = (d) => `${d.getDate()} ב${MONTHS[d.getMonth()]}`;
 
@@ -829,13 +846,33 @@ function BirthdaysTab({ people, onOpen }) {
     g ? g.items.push(x) : groups.push({ key, items: [x] });
   });
   const ann = anniversaries(people).filter((w) => w.days <= 60);
+  const todayList = all.filter(({ i }) => i.days <= 1);
+  const mitz = people.map((p) => ({ p, m: mitzvahInfo(p) })).filter((x) => x.m && x.m.days >= 0 && x.m.days <= 365).sort((a, b) => a.m.days - b.m.days);
 
   if (!people.length) return <Empty />;
   return (
     <>
       {!q && filter === "all" && <>
+        {todayList.length > 0 && (
+          <Section title="היום ומחר">
+            {todayList.map(({ p, i }) => (
+              <Row key={p.id} onClick={() => onOpen(p)} avatar={<Avatar p={p} size={40} />}
+                title={fullName(p)} sub={`${i.days === 0 ? "היום" : "מחר"} · ${ageLabel(i, p)}`}
+                value={<button className="pill hot" style={{ border: 0 }} onClick={(e) => { e.stopPropagation(); sendGreeting(p); }}>ברכה</button>} />
+            ))}
+          </Section>
+        )}
         <HeroWidget p={all[0].p} onOpen={onOpen} />
         <WeekStrip list={all.slice(1).filter((x) => x.i.days <= 30)} onOpen={onOpen} />
+        {mitz.length > 0 && (
+          <Section title="בר/בת מצווה קרובה">
+            {mitz.map(({ p, m }) => (
+              <Row key={p.id} onClick={() => onOpen(p)} chevron avatar={<Avatar p={p} size={34} />}
+                title={p.firstName} sub={`${m.kind} · ${shortDate(m.next)}`}
+                value={<span className={`pill ${m.days <= 30 ? "hot" : ""}`}>{m.days === 0 ? "היום" : m.days > 60 ? `${Math.round(m.days / 30)} חודשים` : daysPill(m.days)}</span>} />
+            ))}
+          </Section>
+        )}
         {ann.length > 0 && (
           <Section title="ימי נישואין קרובים">
             {ann.map((w) => (
@@ -1241,12 +1278,8 @@ function PersonSheet({ p, people, gifts, giftApi, onClose, onEdit }) {
   const wd = p.weddingDate || (spouse && spouse.weddingDate);
   const w = wd && birthdayInfo(wd);
   const [tab, setTab] = useState("info");
-  const greet = () => {
-    const text = `מזל טוב ${p.firstName}! 🎉 יום הולדת ${i.days === 0 ? i.nextAge : i.age} שמח! שתהיה לך שנה מדהימה, מלאה בשמחה, בריאות והצלחה. אוהבים אותך ❤️`;
-    let num = String(p.phone || "").replace(/[^\d+]/g, "").replace(/^\+/, "");
-    if (num.startsWith("00")) num = num.slice(2); else if (num.startsWith("0")) num = "972" + num.slice(1);
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, "_blank");
-  };
+  const greet = () => sendGreeting(p);
+  const mz = mitzvahInfo(p);
   return (
     <Sheet onClose={onClose} right={<NavBtn onClick={onClose}>סגירה</NavBtn>} left={<NavBtn onClick={() => onEdit(p)}>עריכה</NavBtn>}>
       <div className="contact-head">
@@ -1276,6 +1309,7 @@ function PersonSheet({ p, people, gifts, giftApi, onClose, onEdit }) {
           <Row title="תאריך עברי" value={hebrewDate(p.birthDate, p.afterSunset)} />
           {p.afterSunset && <Row title="נולד/ה אחרי השקיעה" value="כן" />}
           <Row title="חוגגים לפי" value={isHeb(p) ? "התאריך העברי" : "התאריך הלועזי"} />
+          {mz && mz.days >= 0 && <Row title={mz.kind} value={`${shortDate(mz.next)} · ${mz.days === 0 ? "היום!" : mz.days > 60 ? `עוד ${Math.round(mz.days / 30)} חודשים` : daysPill(mz.days)}`} />}
         </Section>
         {(spouse || parents.length > 0 || kids.length > 0) && (
           <Section title="משפחה">
