@@ -157,6 +157,10 @@ input,select,textarea{font:inherit;color:inherit}
 /* ---------- זכוכית ---------- */
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);
   border:.5px solid var(--glass-brd);box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi)}
+.offline-bar{position:sticky;top:0;z-index:60;background:var(--ink,#1c1c1e);color:#fff;font-size:13px;text-align:center;padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top))}
+.undo-toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:80;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(40,40,44,.94);color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:15px;animation:fadeup .2s ease}
+.undo-toast button{background:none;border:0;color:#7db8ff;font:inherit;font-weight:600;cursor:pointer}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .tabbar-wrap{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;
   padding:0 21px max(calc(env(safe-area-inset-bottom) - 12px),10px);pointer-events:none}
 .tabbar{pointer-events:auto;position:relative;display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:520px;height:64px;padding:4px;border-radius:999px;
@@ -330,7 +334,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261215011810";
+window.BUILD = "20261215012721";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -340,6 +344,7 @@ window.BUILD = "20261215011810";
       }
     }).catch(function () {});
   }
+  if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   check();
   document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
 })();
@@ -1560,8 +1565,13 @@ function Login() {
 function Root() {
   const [session, setSession] = useState(undefined);
   useEffect(() => {
-    sb.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
+    const cached = () => { try { return JSON.parse(localStorage.getItem("bd-user") || "null"); } catch { return null; } };
+    const apply = (s) => {
+      if (s) { try { localStorage.setItem("bd-user", JSON.stringify({ id: s.user.id, email: s.user.email })); } catch {} setSession(s); }
+      else { const c = cached(); setSession(!navigator.onLine && c ? { user: c, offline: true } : null); }
+    };
+    sb.auth.getSession().then(({ data }) => apply(data.session)).catch(() => apply(null));
+    const { data } = sb.auth.onAuthStateChange((e, s) => { if (e === "SIGNED_OUT") { try { localStorage.removeItem("bd-user"); localStorage.removeItem("bd-data"); } catch {} setSession(null); } else apply(s); });
     return () => data.subscription.unsubscribe();
   }, []);
   if (session === undefined) return <div className="splash"><img src="icon-192.png" alt="" /></div>;
@@ -1588,9 +1598,13 @@ function App({ userId, email }) {
   const [gifts, setGifts] = useState([]);
   const [settings, setSettings] = useState({ yearly_budget: null, notify_hour: 9, remind_days: [7, 1, 0] });
   const [ownerId, setOwnerId] = useState(userId);
+  const [offline, setOffline] = useState(false);
+  const [undo, setUndo] = useState(null);
+  const pending = React.useRef(null);
   const [profile, setProfile] = useState({ name: "", path: null, url: null, email });
   const loadProfile = async () => {
-    const { data } = await sb.auth.getUser(); const m = (data && data.user && data.user.user_metadata) || {};
+    let data = null; try { data = (await sb.auth.getUser()).data; } catch {}
+    const m = (data && data.user && data.user.user_metadata) || {};
     let url = null;
     if (m.avatar_path) { const { data: sg } = await sb.storage.from(BUCKET).createSignedUrl(m.avatar_path, 60 * 60 * 24); url = (sg && sg.signedUrl) || null; }
     setProfile({ name: m.name || "", path: m.avatar_path || null, url, email });
@@ -1617,11 +1631,20 @@ function App({ userId, email }) {
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
 
   const load = async () => {
-    const { data, error } = await sb.from("birthdays").select("*");
-    if (error) { alert("שגיאה בטעינה: " + error.message); return; }
-    const list = data.map(fromRow);
-    const [{ data: g }, { data: st }, { data: o }] = await Promise.all([sb.from("bday_gifts").select("*"), sb.from("bday_settings").select("*").maybeSingle(), sb.rpc("bday_owner")]);
-    setGifts(g || []); if (st) setSettings(st); if (o) setOwnerId(o);
+    let list, g = [], st = null, o = null;
+    let res = null;
+    try { res = await sb.from("birthdays").select("*"); } catch (e) { res = { error: e }; }
+    if (res.error) {
+      let c = null; try { c = JSON.parse(localStorage.getItem("bd-data") || "null"); } catch {}
+      if (!c) { setLoaded(true); if (navigator.onLine) alert("שגיאה בטעינה: " + (res.error.message || "")); return; }
+      setOffline(true); list = c.rows.map(fromRow); g = c.gifts || []; st = c.settings || null; o = c.owner || null;
+    } else {
+      setOffline(false); list = res.data.map(fromRow);
+      const r = await Promise.all([sb.from("bday_gifts").select("*"), sb.from("bday_settings").select("*").maybeSingle(), sb.rpc("bday_owner")]);
+      g = r[0].data || []; st = r[1].data; o = r[2].data;
+      try { localStorage.setItem("bd-data", JSON.stringify({ rows: res.data, gifts: g, settings: st, owner: o, at: Date.now() })); } catch {}
+    }
+    setGifts(g); if (st) setSettings(st); if (o) setOwnerId(o);
     setPeople(list); setLoaded(true);
     let paths = list.map((p) => p.photoPath).filter((x) => x && !photoUrls[x]);
     // 1) תמונות ששמורות כבר על המכשיר – מוצגות מיד, בלי הורדה
@@ -1635,14 +1658,17 @@ function App({ userId, email }) {
     }
     // 2) השאר – מהענן, ובמקביל נשמרות על המכשיר לפעם הבאה
     if (paths.length) {
-      const { data: signed } = await sb.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 24);
+      let signed = null; try { signed = (await sb.storage.from(BUCKET).createSignedUrls(paths, 60 * 60 * 24)).data; } catch {}
       setPhotoUrls((u) => { const n = { ...u }; (signed || []).forEach((s) => { if (s.signedUrl) n[s.path] = s.signedUrl; }); return n; });
       if (cache) (signed || []).forEach(async (sg) => { try { if (!sg.signedUrl) return; const r = await fetch(sg.signedUrl); if (r.ok) await cache.put("/photo/" + encodeURIComponent(sg.path), r); } catch {} });
     }
   };
   useEffect(() => { load(); }, []);
+  useEffect(() => { const on = () => load(); window.addEventListener("online", on); const off = () => setOffline(true); window.addEventListener("offline", off); return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); }; }, []);
+  const needNet = () => { if (offline || !navigator.onLine) { alert("אין חיבור לאינטרנט. במצב הזה אפשר רק לצפות."); return true; } return false; };
 
   const save = async (person, photo) => {
+    if (needNet()) throw new Error("אין חיבור לאינטרנט");
     const prev = people.find((p) => p.id === person.id);
     const oldPath = prev && prev.photoPath;
     let photoPath = person.photoPath || null;
@@ -1665,26 +1691,39 @@ function App({ userId, email }) {
     setEditing(undefined); setDetailId(person.id);
     await load();
   };
-  const remove = async (id) => {
-    const p = people.find((x) => x.id === id);
+  const doRemove = async (id, snapshot) => {
+    const p = snapshot.find((x) => x.id === id);
     const { error } = await sb.from("birthdays").delete().eq("id", id);
-    if (error) return alert(error.message);
-    for (const c of people.filter((x) => (x.parentIds || []).includes(id))) await sb.from("birthdays").update({ parent_ids: c.parentIds.filter((x) => x !== id) }).eq("id", c.id);
+    if (error) { alert(error.message); await load(); return; }
+    for (const c of snapshot.filter((x) => (x.parentIds || []).includes(id))) await sb.from("birthdays").update({ parent_ids: c.parentIds.filter((x) => x !== id) }).eq("id", c.id);
     if (p && p.photoPath) await sb.storage.from(BUCKET).remove([p.photoPath]);
-    setEditing(undefined); setDetailId(null); await load();
+    await load();
+  };
+  const flushPending = () => { const pd = pending.current; if (pd) { clearTimeout(pd.timer); pending.current = null; setUndo(null); pd.run(); } };
+  const remove = async (id) => {
+    if (needNet()) return;
+    flushPending();
+    const snapshot = people, p = people.find((x) => x.id === id);
+    setPeople(people.filter((x) => x.id !== id)); setEditing(undefined); setDetailId(null);
+    const run = () => doRemove(id, snapshot);
+    const timer = setTimeout(() => { pending.current = null; setUndo(null); run(); }, 7000);
+    pending.current = { timer, run };
+    setUndo({ name: p ? p.firstName : "", back: () => { clearTimeout(timer); pending.current = null; setUndo(null); setPeople(snapshot); } });
   };
   const importData = async (data) => {
+    if (needNet()) throw new Error("אין חיבור לאינטרנט");
     const { error } = await sb.from("birthdays").upsert(data.map((p) => toRow({ ...p, spouseId: null })));
     if (error) throw error;
     for (const p of data.filter((x) => x.spouseId)) await sb.from("birthdays").update({ spouse_id: p.spouseId }).eq("id", p.id);
     await load();
   };
   const giftApi = {
-    add: async (g) => { const { data, error } = await sb.from("bday_gifts").insert(g).select().single(); if (error) return alert(error.message); setGifts((l) => [...l, data]); },
-    toggle: async (g) => { const { error } = await sb.from("bday_gifts").update({ bought: !g.bought }).eq("id", g.id); if (!error) setGifts((l) => l.map((x) => x.id === g.id ? { ...x, bought: !g.bought } : x)); },
-    remove: async (g) => { const { error } = await sb.from("bday_gifts").delete().eq("id", g.id); if (!error) setGifts((l) => l.filter((x) => x.id !== g.id)); },
+    add: async (g) => { if (needNet()) return; const { data, error } = await sb.from("bday_gifts").insert(g).select().single(); if (error) return alert(error.message); setGifts((l) => [...l, data]); },
+    toggle: async (g) => { if (needNet()) return; const { error } = await sb.from("bday_gifts").update({ bought: !g.bought }).eq("id", g.id); if (!error) setGifts((l) => l.map((x) => x.id === g.id ? { ...x, bought: !g.bought } : x)); },
+    remove: async (g) => { if (needNet()) return; const { error } = await sb.from("bday_gifts").delete().eq("id", g.id); if (!error) setGifts((l) => l.filter((x) => x.id !== g.id)); },
   };
   const saveSettings = async (patch) => {
+    if (needNet()) return;
     const next = { ...settings, ...patch };
     const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour, remind_days: next.remind_days || [7, 1, 0], weekly_summary: next.weekly_summary !== false, date_basis: "hebrew" });
     if (error) return alert(error.message);
@@ -1703,6 +1742,7 @@ function App({ userId, email }) {
         <div className="topbar-in"><span className="topbar-title">{T.title}</span>
           <button className="topbar-add" onClick={() => edit(null)} aria-label="הוספה"><Ico n="plus" size={20} stroke={2.6} /></button></div>
       </header>
+      {offline && <div className="offline-bar">אין חיבור לאינטרנט · מוצגים הנתונים השמורים במכשיר</div>}
       <main className="page">
         <div className="large-head">
           <div className="lh-text">
@@ -1734,6 +1774,7 @@ function App({ userId, email }) {
         </div>
       </nav>
 
+      {undo && <div className="undo-toast"><span>{undo.name ? `${undo.name} נמחק/ה` : "נמחק"}</span><button onClick={undo.back}>ביטול</button></div>}
       {detail && <PersonSheet p={detail} people={people} gifts={gifts} giftApi={giftApi} onClose={() => setDetailId(null)} onEdit={edit} />}
       {editing !== undefined && <EditSheet initial={editing} people={people} onClose={() => setEditing(undefined)} onSave={save} onDelete={remove} />}
     </PhotoCtx.Provider>
