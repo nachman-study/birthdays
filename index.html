@@ -334,7 +334,7 @@ input,select,textarea{font:inherit;color:inherit}
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: אם יש גרסה חדשה באתר, טוענים אותה מיד (גם באפליקציה ממסך הבית) */
-window.BUILD = "20261215012721";
+window.BUILD = "20261215012930";
 (function () {
   function check() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
@@ -724,6 +724,45 @@ function Section({ title, footer, children, className = "" }) {
   );
 }
 
+const OFFLINE_CORE = ["./", "index.html", "manifest.json", "icon-192.png", "apple-touch-icon.png",
+  "https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js",
+  "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+  "https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"];
+/** מכין את האתר לעבודה בלי אינטרנט: רושם את קובץ הרקע ושומר במכשיר את כל הקבצים. */
+async function prepareOffline(fetchMissing = true) {
+  const out = { sw: false, cached: 0, total: OFFLINE_CORE.length, err: "" };
+  try {
+    if (!("serviceWorker" in navigator)) out.err = "הדפדפן לא תומך";
+    else {
+      if (fetchMissing) await navigator.serviceWorker.register("sw.js");
+      const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(r, 4000))]);
+      out.sw = !!(reg && reg.active);
+    }
+  } catch (e) { out.err = String(e && e.message || e); }
+  try {
+    const c = await caches.open("bd-shell-v1");
+    for (const u of OFFLINE_CORE) {
+      if (!(await c.match(u)) && fetchMissing) { try { await c.add(u); } catch {} }
+      if (await c.match(u)) out.cached++;
+    }
+  } catch (e) { out.err = out.err || String(e && e.message || e); }
+  out.ready = out.sw && out.cached === out.total;
+  return out;
+}
+function OfflineRow() {
+  const [st, setSt] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const run = async (fetchMissing) => { setBusy(true); const r = await prepareOffline(fetchMissing); setSt(r); setBusy(false); };
+  useEffect(() => { run(false); }, []);
+  const text = !st ? "בודק…" : st.ready ? "מוכן ✓" : `לא מוכן (${st.cached}/${st.total}${st.sw ? "" : ", בלי קובץ רקע"})`;
+  return (
+    <Section title="עבודה בלי אינטרנט" footer={st && !st.ready ? (navigator.onLine ? "לוחצים על \"הכנה עכשיו\" כשיש אינטרנט, ומחכים לסימן ✓." : "צריך חיבור לאינטרנט כדי להכין.") : "אחרי ✓ אפשר לפתוח את האפליקציה גם בלי חיבור, ולצפות בנתונים."}>
+      <Row title="מצב" value={text} />
+      <Row title={busy ? "מכין…" : "הכנה עכשיו"} onClick={busy ? undefined : () => run(true)} chevron />
+    </Section>
+  );
+}
 function Row({ icon, iconBg, title, sub, value, chevron, onClick, danger, avatar, children, tint }) {
   const Tag = onClick ? "button" : "div";
   return (
@@ -1465,6 +1504,8 @@ function SettingsTab({ people, settings, onHour, onRemind, onWeekly, onBasis, pr
         <div className="row"><span>לפי התאריך העברי</span></div>
       </Section>
 
+      <OfflineRow />
+
       <Section title="מראה" footer="הבחירה נשמרת במכשיר הזה ומשפיעה על כל האפליקציה מיד.">
         <div className="row"><Segmented value={theme} onChange={setTheme} options={[["auto", "אוטומטי"], ["light", "בהיר"], ["dark", "כהה"]]} /></div>
       </Section>
@@ -1663,7 +1704,7 @@ function App({ userId, email }) {
       if (cache) (signed || []).forEach(async (sg) => { try { if (!sg.signedUrl) return; const r = await fetch(sg.signedUrl); if (r.ok) await cache.put("/photo/" + encodeURIComponent(sg.path), r); } catch {} });
     }
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load().then(() => { if (navigator.onLine) prepareOffline(true); }); }, []);
   useEffect(() => { const on = () => load(); window.addEventListener("online", on); const off = () => setOffline(true); window.addEventListener("offline", off); return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); }; }, []);
   const needNet = () => { if (offline || !navigator.onLine) { alert("אין חיבור לאינטרנט. במצב הזה אפשר רק לצפות."); return true; } return false; };
 
