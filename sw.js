@@ -16,21 +16,23 @@ self.addEventListener("fetch", (e) => {
   if (same && u.pathname.endsWith("version.json")) return;
   e.respondWith((async () => {
     const cache = await caches.open(SHELL);
-    if (lib) {                                     // ספריות: מהמכשיר קודם, ומתעדכנות ברקע
-      const hit = await cache.match(r);
-      const net = fetch(r).then((x) => { if (x && (x.ok || x.type === "opaque")) cache.put(r, x.clone()); return x; }).catch(() => null);
-      return hit || (await net) || Response.error();
+    const store = async (x) => {
+      if (!x || !(x.ok || x.type === "opaque")) return;
+      if (same) for (const k of await cache.keys()) if (new URL(k.url).pathname === u.pathname && k.url !== r.url) await cache.delete(k);
+      await cache.put(r, x.clone());
+    };
+    // בקשת רענון מפורשת (אחרי עדכון גרסה): רשת קודם, כדי לקבל את הגרסה החדשה
+    if (same && r.mode === "navigate" && u.searchParams.has("v")) {
+      try { const x = await fetch(r); await store(x); return x; } catch { /* בלי רשת – ממשיכים למטה */ }
     }
-    try {                                          // האתר עצמו: רשת קודם (כדי שעדכונים יגיעו), ואם אין – מהמכשיר
-      const x = await fetch(r);
-      if (x && x.ok) {
-        for (const k of await cache.keys()) if (new URL(k.url).pathname === u.pathname && k.url !== r.url) await cache.delete(k);
-        cache.put(r, x.clone());
-      }
-      return x;
-    } catch {
-      return (await cache.match(r, { ignoreSearch: true })) || (r.mode === "navigate" ? await cache.match("index.html") : null) || Response.error();
-    }
+    const hit = await cache.match(r);
+    // קובץ הקוד נושא מספר גרסה – לא משתנה לעולם
+    if (hit && same && u.pathname.endsWith("app.js")) return hit;
+    const net = fetch(r).then(async (x) => { await store(x); return x; }).catch(() => null);
+    if (hit) { e.waitUntil(net); return hit; }     // מהמכשיר מיד, ומתעדכן ברקע
+    const x = await net;
+    if (x) return x;
+    return (await cache.match(r, { ignoreSearch: true })) || (r.mode === "navigate" ? await cache.match("index.html") : null) || Response.error();
   })());
 });
 self.addEventListener("push", (e) => {

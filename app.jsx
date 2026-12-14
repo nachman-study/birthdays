@@ -45,9 +45,16 @@ const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 const hebFmtEn = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", month: "long", year: "numeric" });
+const hebCache = new Map();
 function hebParts(d) {
-  const o = Object.fromEntries(hebFmtEn.formatToParts(d).map((x) => [x.type, x.value]));
-  return { day: +o.day, month: o.month, year: +(o.year || o.relatedYear) };
+  const k = d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate();
+  let r = hebCache.get(k);
+  if (!r) {
+    const o = Object.fromEntries(hebFmtEn.formatToParts(d).map((x) => [x.type, x.value]));
+    r = { day: +o.day, month: o.month, year: +(o.year || o.relatedYear) };
+    hebCache.set(k, r);
+  }
+  return r;
 }
 const ADAR = { "Adar": ["Adar", "Adar II"], "Adar I": ["Adar I", "Adar"], "Adar II": ["Adar II", "Adar"] };
 
@@ -87,10 +94,11 @@ function birthdayInfo(p) {
 function mitzvahInfo(p) {
   if (!p.gender) return null;
   const target = p.gender === "m" ? 13 : 12, today = startOfToday();
-  const cur = birthdayInfo(p);
-  if (cur.nextAge > target) return null;
-  let next = cur.next, age = cur.nextAge, g = 0;
-  while (age < target && g++ < 20) { next = nextOcc(p.birthDate, addDays(next, 1), true, p.afterSunset); age++; }
+  const b = parseDate(p.birthDate);
+  const by = hebParts(addDays(b, p.afterSunset ? 1 : 0)).year;
+  if (birthdayInfo(p).nextAge > target) return null;
+  let next = nextOcc(p.birthDate, addDays(b, Math.round(target * 353)), true, p.afterSunset), g = 0;
+  while (hebParts(next).year < by + target && g++ < 4) next = nextOcc(p.birthDate, addDays(next, 1), true, p.afterSunset);
   return { next, days: Math.round((next - today) / 86400000), kind: p.gender === "m" ? "בר מצווה" : "בת מצווה" };
 }
 function sendGreeting(p) {
@@ -529,9 +537,9 @@ function BirthdaysTab({ people, onOpen }) {
     const g = groups.find((g) => g.key === key);
     g ? g.items.push(x) : groups.push({ key, items: [x] });
   });
-  const ann = anniversaries(people).filter((w) => w.days <= 60);
+  const ann = useMemo(() => anniversaries(people).filter((w) => w.days <= 60), [people]);
   const todayList = all.filter(({ i }) => i.days <= 1);
-  const mitz = people.map((p) => ({ p, m: mitzvahInfo(p) })).filter((x) => x.m && x.m.days >= 0 && x.m.days <= 365).sort((a, b) => a.m.days - b.m.days);
+  const mitz = useMemo(() => people.map((p) => ({ p, m: mitzvahInfo(p) })).filter((x) => x.m && x.m.days >= 0 && x.m.days <= 365).sort((a, b) => a.m.days - b.m.days), [people]);
 
   if (!people.length) return <Empty />;
   return (
