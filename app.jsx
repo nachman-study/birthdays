@@ -175,7 +175,7 @@ function shrinkImage(file, max = 1600) {
   });
 }
 
-let ICS_PREF = { days: [7, 0], hour: 9 };
+let ICS_PREF = { days: [30, 7, 0], hour: 9 };
 function buildIcs(list) {
   const esc = (t) => String(t).replace(/\\/g, "\\\\").replace(/[,;]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
   const pad = (n) => String(n).padStart(2, "0");
@@ -1124,7 +1124,7 @@ function SettingsTab({ people, settings, onHour, onRemind, onWeekly, onBasis, pr
   const [pname, setPname] = useState(profile.name), [pmsg, setPmsg] = useState("");
   const avRef = useRef(null);
   const basis = settings.date_basis || "per";
-  const rdays = settings.remind_days && settings.remind_days.length ? settings.remind_days : [7, 1, 0];
+  const rdays = settings.remind_days && settings.remind_days.length ? settings.remind_days : [30, 7, 1, 0];
   const toggleDay = (d) => { const has = rdays.includes(d); if (has && rdays.length === 1) return; onRemind((has ? rdays.filter((x) => x !== d) : [...rdays, d]).sort((a, b) => b - a)); };
   const addCustom = () => { const n = Math.round(Number(custom)); if (!(n >= 0 && n <= 365)) return; if (!rdays.includes(n)) onRemind([...rdays, n].sort((a, b) => b - a)); setCustom(""); };
   const pickAvatar = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { setPmsg("מעלה…"); await onProfile({ photo: { blob: await shrinkImage(f, 256) } }); setPmsg(""); } catch (er) { setPmsg(er.message); } };
@@ -1317,7 +1317,7 @@ function App({ userId, email }) {
   const [detailId, setDetailId] = useState(null);
   const [editing, setEditing] = useState(undefined);
   const [gifts, setGifts] = useState(() => (c0 && c0.gifts) || []);
-  const [settings, setSettings] = useState(() => (c0 && c0.settings) || { yearly_budget: null, notify_hour: 9, remind_days: [7, 1, 0] });
+  const [settings, setSettings] = useState(() => (c0 && c0.settings) || { yearly_budget: null, notify_hour: 9, remind_days: [30, 7, 1, 0] });
   const [ownerId, setOwnerId] = useState((c0 && c0.owner) || userId);
   const [offline, setOffline] = useState(false);
   const [undo, setUndo] = useState(null);
@@ -1447,13 +1447,13 @@ function App({ userId, email }) {
   const saveSettings = async (patch) => {
     if (needNet()) return;
     const next = { ...settings, ...patch };
-    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour, remind_days: next.remind_days || [7, 1, 0], weekly_summary: next.weekly_summary !== false, date_basis: "hebrew" });
+    const { error } = await sb.from("bday_settings").upsert({ user_id: ownerId, yearly_budget: next.yearly_budget, notify_hour: next.notify_hour, remind_days: next.remind_days || [30, 7, 1, 0], weekly_summary: next.weekly_summary !== false, date_basis: "hebrew" });
     if (error) return alert(error.message);
     setSettings(next);
   };
   const edit = (p) => { setDetailId(null); setEditing(p || null); };
   DATE_BASIS = "hebrew";
-  ICS_PREF = { days: settings.remind_days && settings.remind_days.length ? settings.remind_days : [7, 0], hour: settings.notify_hour ?? 9 };
+  ICS_PREF = { days: settings.remind_days && settings.remind_days.length ? settings.remind_days : [30, 7, 0], hour: settings.notify_hour ?? 9 };
   const T = TABS.find((t) => t.id === tab);
   const idx = TABS.findIndex((t) => t.id === tab);
 
