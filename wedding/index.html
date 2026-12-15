@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>מתנות החתונה</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -15,7 +14,7 @@
 --c1:#007aff;--c2:#34c759;--c3:#ff9500;--c4:#af52de;--c5:#ff2d55;--c6:#5ac8fa;--c7:#5856d6;--c8:#a2845e;--c9:#ffcc00}
 :root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--sub:#2c2c2e;--ink:#fff;--mut:#98989f;--line:rgba(255,255,255,.09);--fill:#2c2c2e;--thumb:#636366;--acc:#0a84ff;--bar:rgba(22,22,24,.72);--bad:#ff375f;--good:#30d158;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 Heebo,-apple-system,BlinkMacSystemFont,"SF Hebrew","Segoe UI",Arial,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Hebrew","Segoe UI",Arial,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 body,button,input,select,textarea{font-variant-numeric:tabular-nums}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -116,9 +115,23 @@ button.row:active,button.cell:active,button.g:active,.btn:active,.pills button:a
 .kpis,.live{gap:8px}.k{padding:8px 11px}.k b{font-size:21px;line-height:1.25;margin:1px 0 0}.k small{font-size:11px;line-height:1.3}.k .bd{width:18px;height:18px;margin-inline-end:5px}.k .bd svg{width:11px;height:11px}
 .live{grid-template-columns:repeat(6,minmax(0,1fr))}.live .half{grid-column:span 3}.live .third{grid-column:span 2;padding:8px}.live .third b{font-size:17px}.live .third.txt b{font-size:14px;line-height:1.25;min-height:21px;overflow-wrap:anywhere}.live .third span{font-size:11px}.live .third .bd{display:none}
 #b1,#b2{padding:11px 14px}.donut{max-width:158px;margin-bottom:6px}
+
+#themeB,header p{display:none}header h1{font-size:34px;font-weight:700}.ib.txtb{width:auto;font-size:17px;padding:0 4px}
+.card,.list,.group,.g{border:0;border-radius:12px}.group{margin-top:14px}
+.hero{display:block;width:270px;max-width:74%;margin:8px auto 2px}.hero text{fill:var(--ink);text-anchor:middle;direction:ltr}.hero text.sm{fill:var(--mut);direction:rtl}
+.cell{min-height:44px;font-size:17px}.cell .t{font-size:17px}.cell .t small{font-size:12px}.cell .val{color:var(--mut)}.cell.plain+.cell::before,.cell+.cell.plain::before{right:16px}.cell.dotted+.cell.dotted::before{right:40px}.cell.plain{padding:6px 16px}.cell .link{color:var(--acc)}
+.back{color:var(--acc);font-size:17px;min-height:40px;margin-bottom:4px}
+
+#themeB{display:inline-flex}header{margin-bottom:8px}header h1{font-size:28px;font-weight:700}
+.side{height:32px;margin-bottom:10px}.side button{min-height:28px;height:28px}
+.herocard{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px}.herocard .lbl{display:block;font-size:12px;color:var(--mut)}.herocard b{display:block;font-size:30px;font-weight:700;line-height:1.2;text-align:right}
+.pill{flex:none;max-width:45%;background:color-mix(in srgb,var(--c2) 18%,transparent);color:var(--good);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700;text-align:center}
+.donutcard{margin-top:10px;padding:12px 14px 6px}.donutcard h2{margin-bottom:4px}.donutcard .hero{width:172px;margin:4px auto 8px}.hero circle{cursor:pointer}.hero circle.dim{opacity:.3}.donutcard .leg button{min-height:36px}.leg button.on{font-weight:700}
+.hero text{direction:rtl}.group{margin-top:10px}.group .cell{font-size:15px}.group .cell .t{font-size:15px}.group .cell .val{color:var(--mut);white-space:nowrap}
+nav{padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 12px))}body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
 </style>
 <div class="wrap">
-<header><div class="hrow"><h1>מתנות החתונה</h1><div class="acts-top"><button class="ib" id="themeB" aria-label="בהיר / כהה"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" style="fill:currentColor"/></svg></button><button class="ib" id="setB" aria-label="הגדרות ונתונים"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div></div><p>הסיכום שלנו</p></header>
+<header><div class="hrow"><h1>מתנות החתונה</h1><div class="acts-top"><button class="ib" id="setB" aria-label="ייבוא אקסל, גיבוי ומסמכים"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4l4 4M5 13v6h14v-6"/></svg></button><button class="ib" id="themeB" aria-label="בהיר / כהה"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" style="fill:currentColor"/></svg></button></div></div><p>הסיכום שלנו</p></header>
 <div class="side" id="side"></div>
 <main id="main"></main>
 </div>
@@ -128,7 +141,7 @@ button.row:active,button.cell:active,button.g:active,.btn:active,.pills button:a
 <script>
 const KEY='wedding-gifts-v1', $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nis=n=>'⁦'+(n<0?'-':'')+Math.abs(Math.round(n)).toLocaleString('he-IL')+' ₪⁩';
+const nis=n=>'⁧'+(n<0?'‎-':'')+Math.abs(Math.round(n)).toLocaleString('he-IL')+' ₪⁩';
 const pct=(a,b)=>b?(a/b*100).toLocaleString('he-IL',{maximumFractionDigits:1})+'%':'0%';
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
 const sum=a=>a.reduce((t,x)=>t+(+x.a||0),0);
@@ -180,7 +193,7 @@ const ic=(c,d)=>`<span class="ic" style="background:${c}"><svg viewBox="0 0 24 2
 const chips=()=>{const l=[F.g,F.m,F.r>=0?RANGES[F.r][0]+' ₪':'',F.miss?'רשומות חסרות':''].filter(Boolean);return l.length?`<div class="chips"><button class="chip" id="clear">✕ איפוס סינון: ${esc(l.join(' · '))}</button></div>`:''};
 const warn=()=>{const n=S.gifts.filter(missing).length;return n&&!F.miss?`<button class="warn" id="miss">⚠︎ ${n} רשומות בלי סכום או אמצעי תשלום. לחיצה להצגה והשלמה</button>`:''};
 function bindTop(){const c=$('#clear');if(c)c.onclick=()=>{Object.assign(F,{g:'',m:'',r:-1,miss:false});render()};const m=$('#miss');if(m)m.onclick=()=>{Object.assign(F,{side:'',g:'',m:'',r:-1,miss:true});q='';fg='';go('guests')}}
-function dash(){
+function analysis(){
  if(!S.gifts.length){$('#main').innerHTML=`<div class="card" style="text-align:center;padding:28px 18px"><h2>ברוכים הבאים</h2><p class="mut" style="margin-bottom:14px">כדי להתחיל, בוחרים את קובץ האקסל של המתנות. הנתונים נשמרים רק במכשיר הזה.</p><button class="btn" id="start">ייבוא קובץ אקסל</button></div>`;$('#start').onclick=settings;return}
  const L=view(),G=sum(L),all=sum(S.gifts),E=sum(S.exp),net=all-E,has=E>0,any=S.exp.length>0,filtered=L.length!==S.gifts.length;
  const d1=groupData(),d2=payData(),n=ppl(L);
@@ -221,6 +234,32 @@ function dash(){
  $('#meal').onchange=e=>{S.meal=Math.max(0,+e.target.value||0);save();render()};
  const m=$('#more');if(m)m.onclick=()=>{shown=1e9;render()};
  const b=$('#goExp');if(b)b.onclick=()=>go('exp')}
+function dash(){
+ if(!S.gifts.length)return analysis();
+ const L=S.gifts.filter(x=>!F.side||side(x.g)===F.side),G=sum(L),n=ppl(L),gs=tally(L,x=>x.g),any=S.exp.length>0,all=sum(S.gifts),E=sum(S.exp),net=all-E;
+ if(F.g&&!gs.some(x=>x[0]===F.g))F.g='';
+ const cur=gs.find(x=>x[0]===F.g),R=38,C=2*Math.PI*R;let off=0;
+ const arcs=gs.map(([name,v])=>{const d=v/G*C,x=`<circle data-g="${esc(name)}" class="${F.g&&F.g!==name?'dim':''}" cx="50" cy="50" r="${R}" fill="none" stroke="${color(name)}" stroke-width="18" stroke-dasharray="${Math.max(0,d-.7)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"><title>${esc(name)}: ${nis(v)} (${pct(v,G)})</title></circle>`;off+=d;return x}).join('');
+ const topG=gs[0],cnt={};L.forEach(x=>{const k=method(x.m);cnt[k]=(cnt[k]||0)+1});const topM=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+ const line=(c,d,label,val,st)=>`<div class="cell">${ic(c,d)}<span class="t">${label}</span><span class="val" ${st||''}>${val}</span></div>`;
+ const list=F.g?L.filter(x=>x.g===F.g).sort((a,b)=>(+b.a||0)-(+a.a||0)):[];
+ $('#main').innerHTML=warn()+`<div class="card herocard"><div><span class="lbl">סך המתנות שנכנסו</span><b>${nis(G)}</b><span class="lbl">${L.length} מתנות • ${n} אורחים</span></div><span class="pill">ממוצע ${nis(n?G/n:0)} לאורח</span></div>
+ <div class="card donutcard"><h2>חלוקה לפי קבוצות</h2><svg class="hero" viewBox="0 0 100 100" role="img" aria-label="חלוקה לפי קבוצות">${arcs}<text x="50" y="${cur?49:54}" font-size="12" font-weight="700">${cur?pct(cur[1],G):'100%'}</text>${cur?`<text x="50" y="59" font-size="5" class="sm">${esc(cur[0])}</text>`:''}</svg>
+ <div class="leg">${gs.map(([name,v])=>`<button data-g="${esc(name)}" aria-pressed="${F.g===name}" class="${F.g===name?'on':''}"><i class="dot" style="background:${color(name)}"></i><span class="n">${esc(name)}</span><span class="v">${nis(v)}</span><span class="p">${pct(v,G)}</span></button>`).join('')}</div></div>
+ ${F.g?`<div class="chips" style="margin:12px 0 8px"><button class="chip" id="clr">✕ ${esc(F.g)} · ${list.length} מתנות</button></div><div class="list">${list.map(x=>giftRow(x)).join('')}</div>`:''}
+ <div class="group">
+ ${line('var(--c4)','M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M3 20c0-4 3-6 6-6s6 2 6 6M17 6a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6','הקבוצה המובילה',topG?`${esc(topG[0])} (${nis(topG[1])})`:'—')}
+ ${line('var(--c2)','M3 7h18v10H3zM12 10a2 2 0 1 0 0 4a2 2 0 0 0 0-4','אמצעי תשלום נפוץ',topM?`${esc(topM[0])} (${Math.round(topM[1]/L.length*100)}%)`:'—')}
+ ${line('var(--c3)','M3 6h18v12H3zM3 7l9 6l9-6','ממוצע למעטפה',nis(avg(L)))}</div>
+ ${any?`<div class="group">
+ ${line('var(--c3)','M3 6h18v12H3zM3 10h18','הוצאות החתונה',nis(E))}
+ ${line(net>=0?'var(--c2)':'var(--c5)','M4 17l6-6l4 4l6-8','שורה תחתונה',nis(net),`style="color:var(--${net>=0?'good':'bad'})"`)}
+ ${line('var(--c1)','M12 3a9 9 0 1 0 9 9h-9z','כיסוי ההוצאות',E?pct(all,E):'—')}</div>`:''}
+ <div class="group"><button class="cell" id="full">${ic('var(--c7)','M4 20V10M10 20V4M16 20v-7M22 20H2')}<span class="t">ניתוח מלא</span><span class="chev">›</span></button></div>`;
+ bindTop();bindRows($('#main'));
+ document.querySelectorAll('.donutcard [data-g]').forEach(b=>b.onclick=()=>{F.g=F.g===b.dataset.g?'':b.dataset.g;render()});
+ const c=$('#clr');if(c)c.onclick=()=>{F.g='';render()};
+ $('#full').onclick=()=>go('more')}
 function groupCards(){const L=view('g'),G=sum(L),gs=groups().map(g=>({...g,list:g.list.filter(x=>L.includes(x))})).filter(g=>g.list.length);return `<div class="groups">${gs.map(g=>`<button class="g" data-g="${esc(g.name)}"><span class="h"><i class="dot" style="background:${color(g.name)}"></i>${esc(g.name)}</span><b>${nis(sum(g.list))}</b><span class="mut">${pct(sum(g.list),G)} · ${g.list.length} מתנות</span></button>`).join('')||'<p class="mut">אין קבוצות להצגה.</p>'}</div>`}
 function bindGroups(){document.querySelectorAll('.g').forEach(b=>b.onclick=()=>openGroup(b.dataset.g))}
 function sheet(title,html){$('#modal').innerHTML=`<div class="sheet"><div role="dialog" aria-modal="true"><div class="sh"><h2 style="margin:0">${title}</h2><button class="ib" id="x" aria-label="סגירה">✕</button></div>${html}</div></div>`;document.body.style.overflow='hidden';$('#x').onclick=close;$('.sheet').onclick=e=>{if(e.target.className==='sheet')close()}}
@@ -356,14 +395,14 @@ async function restore(f){const m=$('#msg');let o;try{o=JSON.parse(await f.text(
  m.innerHTML=`<div class="card" style="margin-top:8px"><p>בגיבוי: ${o.S.gifts.length} מתנות, ${o.S.exp.length} הוצאות, ${(o.docs||[]).length} מסמכים. הוא <b>יחליף</b> את מה שיש עכשיו.</p><div class="acts"><button class="btn" id="ok">שחזור</button></div></div>`;
  $('#ok').onclick=async()=>{try{const list=[];for(const d of o.docs||[])list.push({id:d.id,title:d.title,name:d.name,blob:await(await fetch(d.data)).blob()});
    await idb('readwrite',s=>{s.clear();list.forEach(d=>s.put(d))});S=o.S;save();applyTheme();close();render()}catch(e){m.textContent='השחזור נכשל.'}}}
-const TABS=[['dash','דשבורד','M12 3a9 9 0 1 0 9 9h-9z M15 3.5A8 8 0 0 1 20.5 9H15z'],['guests','אורחים','M9 6h12 M9 12h12 M9 18h12 M4 6h.01 M4 12h.01 M4 18h.01'],['exp','הוצאות','M3 6h18v12H3z M3 10h18 M7 15h4']];
+const TABS=[['dash','דשבורד','M12 3a9 9 0 1 0 9 9h-9z M15 3.5A8 8 0 0 1 20.5 9H15z'],['groups','קבוצות','M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6 M16 5a3 3 0 0 1 0 6 M18 14.5c2.2.8 3.5 2.8 3.5 5.5'],['guests','אורחים','M9 6h12 M9 12h12 M9 18h12 M4 6h.01 M4 12h.01 M4 18h.01'],['exp','הוצאות','M3 6h18v12H3z M3 10h18 M7 15h4']];
 function go(t){tab=t;close();render();scrollTo(0,0);const m=$('#main');m.classList.remove('enter');m.getBoundingClientRect();m.classList.add('enter')}
 const SIDES=[['','הכל'],['צד החתן','צד חתן'],['צד הכלה','צד כלה']];
 $('#side').innerHTML='<i></i>'+SIDES.map((s,i)=>`<button data-s="${i}">${s[1]}</button>`).join('');
 $('#side').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;F.side=SIDES[+b.dataset.s][0];F.g='';fg='';shown=40;render()};
 function drawSide(){const i=SIDES.findIndex(s=>s[0]===F.side);$('#side').style.display=tab==='exp'||tab==='docs'||!S.gifts.length?'none':'';$('#side i').style.transform=`translateX(${-100*i}%)`;$('#side').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j))}
 function render(){drawSide();$('#nav').innerHTML=TABS.map(([id,l,p])=>`<button data-t="${id}" class="${tab===id?'on':''}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('');
- if(tab==='dash')dash();else if(tab==='guests')guests();else if(tab==='exp')expenses();else if(tab==='docs')docs();else{$('#main').innerHTML=groupCards();bindGroups()}}
+ if(tab==='dash')dash();else if(tab==='more'){analysis();$('#main').insertAdjacentHTML('afterbegin','<button class="back" id="back">‹ חזרה לדשבורד</button>');$('#back').onclick=()=>go('dash')}else if(tab==='guests')guests();else if(tab==='exp')expenses();else if(tab==='docs')docs();else{$('#main').innerHTML=groupCards();bindGroups()}}
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
 $('#setB').onclick=settings;
 $('#themeB').onclick=()=>{S.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';save();applyTheme()};
