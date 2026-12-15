@@ -75,9 +75,36 @@ label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}.acts{disp
 .drop{display:block;border:2px dashed var(--line);border-radius:18px;padding:22px 14px;text-align:center;background:var(--card);cursor:pointer;color:var(--ink);font-size:15px;margin:0}
 .drop.over{border-color:var(--acc);background:var(--sub)}.drop input{display:none}.drop b{display:block;color:var(--acc);font-size:17px}
 @media(min-width:780px){nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:6px 8px}body{padding-top:62px;padding-bottom:30px}}
+
+/* compact iOS */
+:root{--sep:rgba(60,60,67,.22);--hair:rgba(60,60,67,.12)}:root[data-theme=dark]{--sep:#38383a;--hair:rgba(255,255,255,.08);--bar:rgba(28,28,30,.62)}:root:not([data-theme=dark]){--bar:rgba(249,249,249,.66)}
+.wrap{padding:calc(6px + env(safe-area-inset-top)) 16px 0}
+header{display:block;margin-bottom:8px}.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px}header h1{font-size:30px}header p{font-size:13px}
+.acts-top{display:flex;gap:2px}.ib{width:36px;height:36px;margin:0;background:none;border-radius:8px;color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font-size:17px}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side{margin-bottom:10px}.side button{min-height:30px;font-size:13px}
+.card,.list{border:.5px solid var(--hair);border-radius:14px}.card{padding:14px}h2{font-size:16px;margin-bottom:8px}
+.grid{gap:10px}.two{margin-top:10px}
+.k{padding:10px 14px}.k span{font-size:12px}.k b{font-size:23px;margin:0;line-height:1.3}.k small{font-size:11px;display:block;line-height:1.35}
+.donut{max-width:172px;margin-bottom:8px}.leg button{padding:6px 0;font-size:13px;border-bottom:.5px solid var(--sep)}
+.group{background:var(--card);border:.5px solid var(--hair);border-radius:14px;overflow:hidden;margin-top:10px}
+.cell{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 14px;text-align:start;position:relative}
+.cell+.cell::before{content:"";position:absolute;top:0;right:54px;left:0;height:.5px;background:var(--sep)}
+.ic{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}.ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cell .t{flex:1;min-width:0;font-size:14px}.cell .t small{display:block;color:var(--mut);font-size:12px}.cell .v{font-weight:700;font-size:15px;text-align:end}.chev{color:var(--mut);font-size:18px}
+.cover{display:flex;align-items:center;gap:14px;padding:12px 14px}.cover .ring{width:104px;max-width:none;margin:0;flex:none}.cover h2{margin:0}.cover b{font-size:22px;display:block}
+.row{min-height:48px;padding:7px 14px;border-bottom:.5px solid var(--sep);font-size:15px}.row .mut{font-size:12px}
+.stats{gap:8px;margin-bottom:10px}.stats .card{padding:10px}.stats b{font-size:17px;white-space:nowrap}.stats .mut{font-size:12px}
+.g{padding:10px 12px;border-radius:14px}.g b{font-size:18px}
+.cols>div{padding:10px}.cols b{font-size:19px}.hist{height:160px}
+.in{min-height:40px;padding:8px 12px}.btn{min-height:40px;padding:8px 14px}
+nav{padding:0 4px env(safe-area-inset-bottom);border-top:.5px solid var(--sep);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8)}
+nav button{height:49px;min-height:49px;justify-content:center;gap:2px;font-size:10px}nav svg{width:24px;height:24px}
+body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+@media(min-width:780px){nav{padding:0 4px;border-top:0;border-bottom:.5px solid var(--sep)}body{padding-top:52px;padding-bottom:24px}}
 </style>
 <div class="wrap">
-<header><div><h1>מתנות החתונה</h1><p>הסיכום שלנו</p></div><div style="display:flex"><button class="ib" id="themeB" aria-label="בהיר / כהה">◐</button><button class="ib" id="setB" aria-label="הגדרות ונתונים">⚙︎</button></div></header>
+<header><div class="hrow"><h1>מתנות החתונה</h1><div class="acts-top"><button class="ib" id="themeB" aria-label="בהיר / כהה"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" style="fill:currentColor"/></svg></button><button class="ib" id="setB" aria-label="הגדרות ונתונים"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></button></div></div><p>הסיכום שלנו</p></header>
 <div class="side" id="side"></div>
 <main id="main"></main>
 </div>
@@ -133,6 +160,7 @@ function ring(G,E){const R=80,C=2*Math.PI*R,p=Math.min(1,G/E);
  return `<svg class="ring" viewBox="0 0 200 200" role="img" aria-label="כיסוי ${pct(G,E)}"><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--c2)" stroke-opacity=".18" stroke-width="24"/><circle class="fg" cx="100" cy="100" r="${R}" fill="none" stroke="var(--c2)" stroke-width="24" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-ringFrom)}" data-to="${C*(1-p)}" transform="rotate(-90 100 100)"/><text x="100" y="104" font-size="${G/E>=10?28:34}" font-weight="800">${pct(G,E)}</text><text x="100" y="126" font-size="13">מההוצאות</text></svg>`}
 function animateRing(G,E){const c=document.querySelector('.ring .fg');if(!c)return;c.getBoundingClientRect();c.style.strokeDashoffset=c.dataset.to;ringFrom=Math.min(1,G/E)}
 function kpi(l,v,s,c){return `<div class="card k"><span>${l}</span><b${c?` style="color:var(--${c})"`:''}>${v}</b><small>${s}</small></div>`}
+const ic=(c,d)=>`<span class="ic" style="background:${c}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg></span>`;
 const chips=()=>{const l=[F.g,F.m,F.r>=0?RANGES[F.r][0]+' ₪':'',F.miss?'רשומות חסרות':''].filter(Boolean);return l.length?`<div class="chips"><button class="chip" id="clear">✕ איפוס סינון: ${esc(l.join(' · '))}</button></div>`:''};
 const warn=()=>{const n=S.gifts.filter(missing).length;return n&&!F.miss?`<button class="warn" id="miss">⚠︎ ${n} רשומות בלי סכום או אמצעי תשלום. לחיצה להצגה והשלמה</button>`:''};
 function bindTop(){const c=$('#clear');if(c)c.onclick=()=>{Object.assign(F,{g:'',m:'',r:-1,miss:false});render()};const m=$('#miss');if(m)m.onclick=()=>{Object.assign(F,{side:'',g:'',m:'',r:-1,miss:true});q='';fg='';go('guests')}}
@@ -149,17 +177,18 @@ function dash(){
  ${kpi('הוצאות החתונה',any?nis(E):'—',any?'כלל החתונה':'עדיין לא הוזנו')}
  ${kpi('שורה תחתונה',any?nis(net):'—',any?(net>=0?'רווח נטו':'הפסד נטו')+', כלל החתונה':'יחושב אחרי הזנת הוצאות',any?(net>=0?'good':'bad'):'')}
  ${kpi('ממוצע מתנה לאורח',nis(n?G/n:0),n+' אורחים הגיעו')}</div>
- <div class="card" style="margin-top:12px;text-align:center"><h2 style="text-align:start">כיסוי ההוצאות</h2>${has?ring(all,E)+`<p class="mut">${net>=0?'הכול מכוסה, עם עודף של '+nis(net):'נשאר לכסות '+nis(-net)}</p>`:`<p class="mut" style="margin-bottom:10px">טבעת הכיסוי תופיע אחרי שתזין ספקים והוצאות.</p><button class="btn" id="goExp">להזנת הוצאות</button>`}</div>
- <div class="grid hi">
- <div class="card"><span>הקבוצה המובילה</span><b>${topG?esc(topG[0]):'—'}</b><span>${topG?nis(topG[1]):''}</span></div>
- <div class="card"><span>אמצעי התשלום הנפוץ</span><b>${topM?esc(topM[0]):'—'}</b><span>${topM?topM[1]+' מתוך '+L.length+' מתנות':''}</span></div>
- <div class="card"><span>ממוצע למעטפה (זוג / אורח)</span><b>${nis(avg(L))}</b><span>${paidL(L).length} מעטפות</span></div></div>
  <div class="grid two"><div class="card" id="b1"><h2>לפי משפחה / קבוצה</h2>${donut(d1,F.g)}</div><div class="card" id="b2"><h2>לפי אמצעי תשלום</h2>${donut(d2,F.m)}</div></div>
- <div class="card" style="margin-top:12px"><h2>חתן מול כלה</h2><div class="vs">${sides.map(s=>`<i style="width:${st?s.t/st*100:50}%;background:${s.c}"></i>`).join('')}</div><div class="cols">${sides.map(s=>`<div><span class="mut"><i class="dot" style="background:${s.c};display:inline-block"></i> ${s.name} · ${pct(s.t,st)}</span><b>${nis(s.t)}</b><span class="mut">${s.p} אורחים · ממוצע לאדם ${nis(s.p?s.t/s.p:0)}</span></div>`).join('')}</div><p class="mut" style="margin-top:8px">קבוצות בלי צד ("אחר") לא נכללות בהשוואה.</p></div>
+ <div class="group">${has?`<div class="cover">${ring(all,E)}<div><h2>כיסוי ההוצאות</h2><b style="color:var(--${net>=0?'good':'bad'})">${nis(Math.abs(net))}</b><span class="mut">${net>=0?'עודף אחרי כל ההוצאות':'נשאר לכסות'}</span></div></div>`:''}
+ <button class="cell" id="goExp">${ic('var(--acc)','M12 5v14M5 12h14')}<span class="t">${has?'הוצאות וספקים':'הזנת הוצאות וספקים'}</span><span class="chev">❮</span></button></div>
+ <div class="group">
+ <div class="cell">${ic('var(--c3)','M8 4h8v5a4 4 0 0 1-8 0zM12 13v4M8 20h8M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4')}<span class="t">הקבוצה המובילה<small>${topG?esc(topG[0]):'—'}</small></span><span class="v">${topG?nis(topG[1]):'—'}</span></div>
+ <div class="cell">${ic('var(--c2)','M3 7h18v10H3zM12 10a2 2 0 1 0 0 4a2 2 0 0 0 0-4')}<span class="t">אמצעי התשלום הנפוץ<small>${topM?topM[1]+' מתוך '+L.length+' מתנות':''}</small></span><span class="v">${topM?esc(topM[0]):'—'}</span></div>
+ <div class="cell">${ic('var(--c4)','M3 6h18v12H3zM3 7l9 6l9-6')}<span class="t">ממוצע למעטפה<small>${paidL(L).length} מעטפות</small></span><span class="v">${nis(avg(L))}</span></div></div>
+ <div class="card" style="margin-top:10px"><h2>חתן מול כלה</h2><div class="vs">${sides.map(s=>`<i style="width:${st?s.t/st*100:50}%;background:${s.c}"></i>`).join('')}</div><div class="cols">${sides.map(s=>`<div><span class="mut"><i class="dot" style="background:${s.c};display:inline-block"></i> ${s.name} · ${pct(s.t,st)}</span><b>${nis(s.t)}</b><span class="mut">${s.p} אורחים · ממוצע לאדם ${nis(s.p?s.t/s.p:0)}</span></div>`).join('')}</div><p class="mut" style="margin-top:8px">קבוצות בלי צד ("אחר") לא נכללות בהשוואה.</p></div>
  <div class="grid two"><div class="card"><h2>מנה מול מתנה</h2><label for="meal">עלות מנה ממוצעת לאורח (₪)</label><input class="in" id="meal" type="number" inputmode="decimal" min="0" value="${meal||''}" placeholder="למשל 350">
  <label for="def">כמה אנשים לחשב כשלא צוין בקובץ?</label><select class="in" id="def"><option value="1">1</option><option value="2">2</option></select>
  ${meal?`<div class="cols" style="margin-top:12px"><div><span class="mut">כיסוי מנות</span><b>${pct(G,cost)}</b><span class="mut">${n} מנות · ${nis(cost)}</span></div><div><span class="mut">פער נטו</span><b style="color:var(--${G>=cost?'good':'bad'})">${nis(G-cost)}</b><span class="mut">מתנות פחות מנות</span></div></div>`:'<p class="mut" style="margin-top:10px">אחרי הזנת מחיר יוצג הפער לכל רשומה בטבלה.</p>'}</div>
- <div class="card"><h2>טווחי מתנות</h2><div class="hist">${RANGES.map((r,i)=>`<button data-r="${i}" class="${F.r>=0&&F.r!==i?'dim':''}" aria-label="${r[0]} שקלים: ${bins[i]} מעטפות"><b>${pct(bins[i],bt)}</b><i style="height:${bins[i]/bm*120}px"></i><small>${r[0]}</small><small>${bins[i]} מעטפות</small></button>`).join('')}</div></div></div>
+ <div class="card"><h2>טווחי מתנות</h2><div class="hist">${RANGES.map((r,i)=>`<button data-r="${i}" class="${F.r>=0&&F.r!==i?'dim':''}" aria-label="${r[0]} שקלים: ${bins[i]} מעטפות"><b>${pct(bins[i],bt)}</b><i style="height:${bins[i]/bm*90}px"></i><small>${r[0]}</small><small>${bins[i]} מעטפות</small></button>`).join('')}</div></div></div>
  <h2 style="margin:18px 4px 8px">הרשומות (${L.length})</h2><div class="list">${[...L].sort((a,b)=>(+b.a||0)-(+a.a||0)).slice(0,shown).map(x=>giftRow(x,true)).join('')||'<p class="row mut">אין רשומות בסינון הזה</p>'}</div>
  ${L.length>shown?'<div class="acts"><button class="btn sec" id="more">הצגת הכול</button></div>':''}`;
  bindTop();wire($('#b1'),d1,'g');wire($('#b2'),d2,'m');bindRows($('#main'));animateRing(all,E);
