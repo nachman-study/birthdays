@@ -264,17 +264,35 @@ function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const copy=async(btn,rows)=>{const t=rows.map(r=>r.map(q1).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);btn.textContent='הועתק ✓'}catch(e){$('#paste').value=t;$('#paste').select();btn.textContent='סומן בתיבה למעלה'}};
  $('#cg').onclick=e=>copy(e.target,[['שם האורח','סכום','איך שילם','קטגוריה','הערות','כמות מגיעים'],...S.gifts.map(x=>[x.n,x.a,x.m,x.g,x.note,x.c])]);
  $('#ce').onclick=e=>copy(e.target,[['ספק','קטגוריה','סכום','סטטוס'],...S.exp.map(x=>[x.n,x.k,x.a,x.s])]);
- armDelete($('#rs'),()=>{const {theme}=S;S={...seed(),theme};save();close();render()});
+ armDelete($('#rs'),()=>{const {theme}=S;S={...seed(),theme};idb('readwrite',s=>s.clear()).catch(()=>{});save();close();render()});
  $('#rs').addEventListener('click',()=>{if($('#rs'))$('#rs').textContent='לחיצה נוספת תמחק הכול מהמכשיר'})}
 
-const TABS=[['dash','דשבורד','M12 3a9 9 0 1 0 9 9h-9z M15 3.5A8 8 0 0 1 20.5 9H15z'],['groups','קבוצות','M9 11a3.5 3.5 0 1 0 0-7 3.500 3.500 0 0 0 0 7z M2.500 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6 M16 5a3 3 0 0 1 0 6 M18 14.500c2.200.800 3.500 2.800 3.500 5.500'],['guests','אורחים','M9 6h12 M9 12h12 M9 18h12 M4 6h.01 M4 12h.01 M4 18h.01'],['exp','הוצאות','M3 6h18v12H3z M3 10h18 M7 15h4']];
+/* documents stay on this device only (IndexedDB) */
+const SLOTS=['תעודת נישואין','הזמנה לחתונה'];
+const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('wedding-docs',1);o.onupgradeneeded=()=>o.result.createObjectStore('f',{keyPath:'id'});o.onerror=()=>rej(o.error);
+ o.onsuccess=()=>{const db=o.result,t=db.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>{db.close();res(q&&q.result)};t.onerror=t.onabort=()=>{db.close();rej(t.error)}}});
+async function docs(){$('#main').innerHTML='<p class="mut">טוען...</p>';let l;try{l=await idb('readonly',s=>s.getAll())}catch(e){$('#main').innerHTML='<p class="card">הדפדפן לא מאפשר לשמור מסמכים כרגע.</p>';return}
+ if(tab!=='docs')return;
+ const row=d=>`<button class="row" data-d="${d.id}"><div class="m"><div>${esc(d.title)}</div><div class="mut">${esc(d.name)}</div></div><span class="tag">פתיחה</span></button>`;
+ const empty=t=>`<label class="row" style="margin:0;color:var(--ink);font-size:16px"><div class="m"><div>${t}</div><div class="mut">עדיין לא נוסף</div></div><span class="tag" style="color:var(--acc)">+ הוספה</span><input type="file" hidden data-t="${t}" accept=".pdf,image/*"></label>`;
+ $('#main').innerHTML=`<h2 style="margin:0 4px 8px">מסמכים</h2><div class="list">${SLOTS.map(t=>{const m=l.filter(d=>d.title===t);return m.length?m.map(row).join(''):empty(t)}).join('')}${l.filter(d=>!SLOTS.includes(d.title)).map(row).join('')}</div>
+ <div class="acts"><label class="btn" style="margin:0;color:#fff;text-align:center;flex:1;font-size:16px">+ מסמך נוסף<input type="file" hidden data-t="" accept=".pdf,image/*"></label></div>
+ <p class="mut" style="margin:12px 4px">המסמכים נשמרים רק במכשיר הזה ולא עולים לאינטרנט. כדאי להשאיר את הקובץ המקורי גם ב״קבצים״.</p>`;
+ document.querySelectorAll('[data-t]').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;try{await idb('readwrite',s=>s.put({id:uid(),title:i.dataset.t||f.name.replace(/\.[^.]+$/,''),name:f.name,blob:f}));docs()}catch(e){sheet('שגיאה','<p>לא הצלחתי לשמור את הקובץ. ייתכן שאין מספיק מקום.</p>')}});
+ document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>openDoc(l.find(d=>d.id==b.dataset.d)))}
+function openDoc(d){const url=URL.createObjectURL(d.blob),img=d.blob.type.startsWith('image/');
+ sheet(esc(d.title),`${img?`<img src="${url}" alt="${esc(d.title)}" style="width:100%;border-radius:14px">`:''}<div class="acts"><a class="btn" href="${url}" target="_blank" style="flex:1;text-align:center;text-decoration:none;color:#fff">פתיחה</a><button class="btn sec" id="share">שיתוף / שמירה</button></div><div class="acts"><button class="btn del" id="del">מחיקה מהאפליקציה</button></div>`);
+ const file=new File([d.blob],d.name,{type:d.blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))$('#share').onclick=()=>navigator.share({files:[file]}).catch(()=>{});else $('#share').remove();
+ armDelete($('#del'),async()=>{await idb('readwrite',s=>s.delete(d.id));close();docs()})}
+const TABS=[['dash','דשבורד','M12 3a9 9 0 1 0 9 9h-9z M15 3.5A8 8 0 0 1 20.5 9H15z'],['groups','קבוצות','M9 11a3.5 3.5 0 1 0 0-7 3.500 3.500 0 0 0 0 7z M2.500 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6 M16 5a3 3 0 0 1 0 6 M18 14.500c2.200.800 3.500 2.800 3.500 5.500'],['guests','אורחים','M9 6h12 M9 12h12 M9 18h12 M4 6h.01 M4 12h.01 M4 18h.01'],['exp','הוצאות','M3 6h18v12H3z M3 10h18 M7 15h4'],['docs','מסמכים','M6 3h8l5 5v13H6z M14 3v5h5 M9 13h7 M9 17h7']];
 function go(t){tab=t;close();render();scrollTo(0,0)}
 const SIDES=[['','הכל'],['צד החתן','צד חתן'],['צד הכלה','צד כלה']];
 $('#side').innerHTML='<i></i>'+SIDES.map((s,i)=>`<button data-s="${i}">${s[1]}</button>`).join('');
 $('#side').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;F.side=SIDES[+b.dataset.s][0];F.g='';fg='';shown=40;render()};
-function drawSide(){const i=SIDES.findIndex(s=>s[0]===F.side);$('#side').style.display=tab==='exp'||!S.gifts.length?'none':'';$('#side i').style.transform=`translateX(${-100*i}%)`;$('#side').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j))}
+function drawSide(){const i=SIDES.findIndex(s=>s[0]===F.side);$('#side').style.display=tab==='exp'||tab==='docs'||!S.gifts.length?'none':'';$('#side i').style.transform=`translateX(${-100*i}%)`;$('#side').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',i===j))}
 function render(){drawSide();$('#nav').innerHTML=TABS.map(([id,l,p])=>`<button data-t="${id}" class="${tab===id?'on':''}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('');
- if(tab==='dash')dash();else if(tab==='guests')guests();else if(tab==='exp')expenses();else{$('#main').innerHTML=groupCards();bindGroups()}}
+ if(tab==='dash')dash();else if(tab==='guests')guests();else if(tab==='exp')expenses();else if(tab==='docs')docs();else{$('#main').innerHTML=groupCards();bindGroups()}}
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
 $('#setB').onclick=settings;
 $('#themeB').onclick=()=>{S.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';save();applyTheme()};
