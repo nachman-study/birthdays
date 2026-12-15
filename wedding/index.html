@@ -919,6 +919,12 @@ const cdocs=()=>{try{return JSON.parse(localStorage.getItem(CDM))||{}}catch(e){r
 const cfetch=(path,opt={},tok)=>{const h={apikey:SBK,...(opt.headers||{})};if(tok)h.Authorization='Bearer '+tok;return fetch(SBU+path,{...opt,headers:h,cache:'no-store'})};
 async function cauth(body,grant){const r=await cfetch('/auth/v1/token?grant_type='+grant,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
  if(!r.ok||!j.access_token)throw new Error(r.status>=400&&r.status<500?'bad':'net');return{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:j.user&&j.user.id}}
+/* the account is protected by two-step verification: after the password, the 6-digit code from the authenticator app is required */
+async function cmfa(at,code){const u=await(await cfetch('/auth/v1/user',{},at)).json(),f=(u.factors||[]).find(x=>x.status==='verified'&&x.factor_type==='totp');if(!f)return null;
+ if(!/^\d{6}$/.test(code))throw new Error('need');
+ const ch=await cfetch('/auth/v1/factors/'+f.id+'/challenge',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'},at),cj=await ch.json();if(!ch.ok||!cj.id)throw new Error('net');
+ const v=await cfetch('/auth/v1/factors/'+f.id+'/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({challenge_id:cj.id,code})},at),j=await v.json().catch(()=>({}));
+ if(!v.ok||!j.access_token)throw new Error(v.status>=400&&v.status<500?'code':'net');return{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:j.user&&j.user.id}}
 let cref=null;
 async function ctoken(){const s=cget();if(!s)throw new Error('out');if(Date.now()<s.exp)return s;
  if(!cref)cref=cauth({refresh_token:s.rt},'refresh_token').then(n=>{const m={...cget(),...n,uid:n.uid||s.uid};cset(m);return m}).finally(()=>{cref=null});return cref}
@@ -945,11 +951,11 @@ async function cloudRestore(){const m=$('#cmsg');m.textContent='טוען מהע�
    snapNow(true);if(o.docs)await idb('readwrite',st=>{st.clear();list.forEach(d=>st.put(d))});o.S.gifts.concat(o.S.exp).forEach(x=>x.id=+x.id||uid());S=safeState(o.S);save();applyTheme();close();render()}catch(e){m.textContent='השחזור נכשל. לא שונה כלום במכשיר.'}}}
  catch(e){m.textContent='לא מצאתי גיבוי בענן או שאין חיבור.'}}
 function cloudHtml(){const s=cget();
- if(!s)return `<h2 style="margin-top:20px">גיבוי אוטומטי לענן</h2><p class="mut" style="margin-bottom:8px">התחבר פעם אחת עם האימייל והסיסמה של האתר שלך, והמתנות, ההוצאות והמסמכים יגובו לבד אחרי כל שינוי, במקום פרטי שרק אתה רואה.</p><input class="in" id="ce1" type="email" dir="ltr" autocomplete="username" placeholder="אימייל" style="margin-bottom:8px"><input class="in" id="ce2" type="password" dir="ltr" autocomplete="current-password" placeholder="סיסמה"><div class="acts"><button class="btn" id="clog">התחברות והפעלת גיבוי</button></div><p class="mut" id="cmsg" style="margin-top:8px"></p>`;
+ if(!s)return `<h2 style="margin-top:20px">גיבוי אוטומטי לענן</h2><p class="mut" style="margin-bottom:8px">התחבר פעם אחת עם האימייל, הסיסמה וקוד האימות של האתר שלך, והמתנות, ההוצאות והמסמכים יגובו לבד אחרי כל שינוי, במקום פרטי שרק אתה רואה.</p><input class="in" id="ce1" type="email" dir="ltr" autocomplete="username" placeholder="אימייל" style="margin-bottom:8px"><input class="in" id="ce2" type="password" dir="ltr" autocomplete="current-password" placeholder="סיסמה" style="margin-bottom:8px"><input class="in" id="ce3" type="text" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code" placeholder="קוד אימות בן 6 ספרות"><div class="acts"><button class="btn" id="clog">התחברות והפעלת גיבוי</button></div><p class="mut" id="cmsg" style="margin-top:8px"></p>`;
  return `<h2 style="margin-top:20px">גיבוי אוטומטי לענן</h2><p class="mut" id="cst"></p><div class="acts" style="margin-top:8px"><button class="btn" id="cnow">גיבוי עכשיו</button><button class="btn sec" id="crs">שחזור מהענן</button></div><div class="acts" style="margin-top:8px"><button class="btn sec" id="cout">התנתקות</button></div><div id="cmsg"></div>`}
 function wireCloud(){const g=$('#clog');
  if(g)g.onclick=async()=>{const m=$('#cmsg'),em=$('#ce1').value.trim(),pw=$('#ce2').value;if(!em||!pw){m.textContent='כתוב אימייל וסיסמה';return}m.textContent='מתחבר...';
-  try{const n=await cauth({email:em,password:pw},'password');cset({...n,email:em});settings();cloudBackup()}catch(e){m.textContent=e.message==='bad'?'האימייל או הסיסמה לא נכונים':'אין חיבור לענן'}};
+  try{let n=await cauth({email:em,password:pw},'password');const m2=await cmfa(n.at,($('#ce3').value||'').trim());if(m2)n=m2;cset({...n,email:em});settings();cloudBackup()}catch(e){m.textContent=e.message==='bad'?'האימייל או הסיסמה לא נכונים':e.message==='need'?'כתוב את הקוד בן 6 הספרות מאפליקציית האימות':e.message==='code'?'הקוד לא נכון או שפג תוקפו. נסה קוד חדש':'אין חיבור לענן'}};
  if($('#cnow'))$('#cnow').onclick=()=>cloudBackup();if($('#crs'))$('#crs').onclick=cloudRestore;
  if($('#cout'))$('#cout').onclick=()=>{cset(null);try{localStorage.removeItem(CDM)}catch(e){}settings()};cstat()}
 {const s=cget();if(s)setTimeout(()=>{if(!s.last||Date.now()-s.last>6*36e5||store(EDITS)>0)cloudBackup(true)},4000)}
@@ -1183,7 +1189,7 @@ if(loadNote==='unreadable')setTimeout(()=>iosAlert('לא הצלחנו לקרוא
 applyTheme();applyType();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
-const BUILD='20261216004500';
+const BUILD='20261216010500';
 async function checkVersion(){try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
  if(/^\d{14}$/.test(v)&&v!==BUILD&&!$('#modal').innerHTML&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);await fetch('index.html',{cache:'reload'});location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});checkVersion();
