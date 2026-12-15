@@ -829,7 +829,7 @@ function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  sheet('גיבוי ונתונים',`<button class="row list" id="dc" style="margin-bottom:14px"><span class="m">מסמכים</span><span class="chev">❮</span></button><h2>עדכון נתונים</h2><label class="drop" id="drop"><b>בחירת קובץ</b>או גרירה לכאן · Excel (xlsx) / CSV<input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt,.json"></label>
  <label>או הדבקת טבלה (כולל שורת כותרות)</label><textarea class="in" id="paste" rows="4" placeholder="ספק&#9;סכום&#9;סטטוס"></textarea><div class="acts"><button class="btn sec" id="rd">קריאת הטבלה</button></div><div id="msg" class="mut" style="margin-top:8px"></div>
  <h2 style="margin-top:20px">ייצוא</h2><div class="acts" style="margin-top:0"><button class="btn" id="xl">הורדת אקסל מעודכן</button></div>
- <p class="mut" style="margin-top:8px">גרסה 1047-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
+ <p class="mut" style="margin-top:8px">גרסה 1055-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
  ${typeof restore==='function'?`<h2 style="margin-top:20px">סנכרון בין אייפון לאייפד</h2><div class="acts" style="margin-top:0"><button class="btn" id="cb">העתקת גיבוי</button></div><textarea class="in" id="pb" rows="3" dir="ltr" placeholder="כאן מדביקים את הגיבוי מהמכשיר השני" style="margin-top:8px"></textarea><div class="acts"><button class="btn sec" id="rb">שחזור מהטקסט</button></div><p class="mut" style="margin-top:6px">מתנות והוצאות בלבד. מסמכים עוברים בקובץ הגיבוי.</p>`:''}
  <div class="acts"><button class="btn del" id="rs">מחיקת כל הנתונים</button></div>
  <p class="mut" style="margin-top:12px">${saved?'השינויים נשמרים בדפדפן הזה בלבד, ולא מסתנכרנים בין מכשירים.':'הדפדפן לא מאפשר שמירה כרגע, ושינויים יאבדו בסגירה.'}</p>`);
@@ -1062,16 +1062,16 @@ function editGroup(name){const cur=color(name),others=groups().map(g=>g.name).fi
  document.addEventListener('touchstart',e=>{window.__hsw=false;if(busy||e.touches.length!==1){st=null;return}const t=target();if(!t||blocked(e.target)){st=null;return}
   const c=e.touches[0];st={x:c.clientX,y:c.clientY,lx:c.clientX,lt:e.timeStamp,v:0,lock:null,dx:0,t}},{passive:true});
  document.addEventListener('touchmove',e=>{if(!st||st.lock==='v')return;const c=e.touches[0],dx=c.clientX-st.x,dy=c.clientY-st.y;
-  if(!st.lock){if(Math.hypot(dx,dy)<10)return;if(dx<0&&-dx>Math.abs(dy)*2){st.lock='h';window.__hsw=true;st.t.el.style.transition='none'}else{st.lock='v';return}}
+  if(!st.lock){if(Math.hypot(dx,dy)<8)return;if(Math.abs(dx)>Math.abs(dy)*1.3){st.lock='h';window.__hsw=true;st.t.el.style.transition='none'}else{st.lock='v';return}}
   e.preventDefault();const dt=e.timeStamp-st.lt;if(dt>0)st.v=.6*((c.clientX-st.lx)/dt)+.4*st.v;st.lx=c.clientX;st.lt=e.timeStamp;
-  st.dx=Math.min(0,dx);st.t.el.style.transform=`translateX(${st.dx}px)`;if(st.t.k==='tab')st.t.el.style.opacity=String(1-.5*Math.min(1,-st.dx/W()));fade(st.t,Math.min(1,-st.dx/W()))},{passive:false});
+  st.dx=dx;const pr=Math.min(1,Math.abs(dx)/W());st.t.el.style.transform=`translateX(${dx}px)`;if(st.t.k==='tab')st.t.el.style.opacity=String(1-.5*pr);fade(st.t,pr)},{passive:false});
  const end=e=>{if(!st||st.lock!=='h'){st=null;return}const s=st,t=s.t;st=null;busy=true;
-  const go_=-s.dx>.3*W()||(s.v<-.35&&-s.dx>35)&&e.type==='touchend';
+  const sg=s.dx<0?-1:1,go_=Math.abs(s.dx)>.3*W()||(s.v*sg>.35&&Math.abs(s.dx)>35)&&e.type==='touchend';
   if(!go_||e.type==='touchcancel'){t.el.style.transition='transform .5s cubic-bezier(.2,1.25,.3,1),opacity .3s';t.el.style.transform='translateX(0)';t.el.style.opacity='';if(t.ov){t.ov.style.transition='background .3s';fade(t,0)}
    setTimeout(()=>{reset(t);if(t.ov)t.ov.style.transition='';busy=false;window.__hsw=false},520);return}
-  haptic();t.el.style.transition='transform .36s cubic-bezier(.32,.72,0,1),opacity .36s';t.el.style.transform=`translateX(${-W()}px)`;if(t.k==='tab')t.el.style.opacity='0';if(t.ov){t.ov.style.transition='background .36s';fade(t,1)}
+  haptic();t.el.style.transition='transform .36s cubic-bezier(.32,.72,0,1),opacity .36s';t.el.style.transform=`translateX(${sg*W()}px)`;if(t.k==='tab')t.el.style.opacity='0';if(t.ov){t.ov.style.transition='background .36s';fade(t,1)}
   setTimeout(()=>{
-   if(t.k==='sheet'){const bk=$('#bk');if(bk){bk.click();const n=$('#modal .sheet>div');if(n){n.style.transform='translateX(35%)';n.style.opacity='0';n.getBoundingClientRect();n.style.transition='transform .38s cubic-bezier(.32,.72,0,1),opacity .3s';n.style.transform='';n.style.opacity='';setTimeout(()=>{if(n.isConnected)n.style.transition=''},420)}}else close()}
+   if(t.k==='sheet'){const bk=$('#bk');if(bk){bk.click();const n=$('#modal .sheet>div');if(n){n.style.transform=`translateX(${-sg*35}%)`;n.style.opacity='0';n.getBoundingClientRect();n.style.transition='transform .38s cubic-bezier(.32,.72,0,1),opacity .3s';n.style.transform='';n.style.opacity='';setTimeout(()=>{if(n.isConnected)n.style.transition=''},420)}}else close()}
    else if(t.k==='asheet'){const c=$('#aNo,#eN');if(c)c.click();else close()}
    else{const prev=tabHist.length?tabHist.pop():'dash';go(prev===tab?'dash':prev,true);reset(t)}
    busy=false;window.__hsw=false},340)};
@@ -1082,7 +1082,7 @@ if(loadNote==='unreadable')setTimeout(()=>iosAlert('לא הצלחנו לקרוא
 applyTheme();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
-const BUILD='20261215104748';
+const BUILD='20261215105513';
 async function checkVersion(){try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
  if(/^\d{14}$/.test(v)&&v!==BUILD&&!$('#modal').innerHTML&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);await fetch('index.html',{cache:'reload'});location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});checkVersion();
