@@ -88,6 +88,7 @@ function birthdayInfo(p) {
   const nextAge = isHeb(p)
     ? hebParts(next).year - hebParts(addDays(b, p.afterSunset ? 1 : 0)).year
     : next.getFullYear() - b.getFullYear();
+  if (isHeb(p)) age = days === 0 ? nextAge : nextAge - 1;
   return { next, days, age, nextAge, thisMonth: next.getMonth() === today.getMonth() && days <= 31 };
 }
 /** בר/בת מצווה: גיל 13 לבן, 12 לבת – לפי התאריך העברי */
@@ -103,7 +104,7 @@ function mitzvahInfo(p) {
 }
 function sendGreeting(p) {
   const i = birthdayInfo(p);
-  const text = `מזל טוב ${p.firstName}! 🎉 יום הולדת ${i.days === 0 ? i.nextAge : i.age} שמח! שתהיה לך שנה מדהימה, מלאה בשמחה, בריאות והצלחה. אוהבים אותך ❤️`;
+  const text = `מזל טוב ${p.firstName}! 🎉 יום הולדת ${i.days <= 30 ? i.nextAge : i.age} שמח! שתהיה לך שנה מדהימה, מלאה בשמחה, בריאות והצלחה. אוהבים אותך ❤️`;
   let num = String(p.phone || "").replace(/[^\d+]/g, "").replace(/^\+/, "");
   if (num.startsWith("00")) num = num.slice(2); else if (num.startsWith("0")) num = "972" + num.slice(1);
   if (i.days === 0 && p.id) { const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; try { sb.from("birthdays").update({ greeted_on: iso }).eq("id", p.id).then(() => {}, () => {}); } catch (e) {} }
@@ -182,24 +183,24 @@ function buildIcs(list) {
   const pad = (n) => String(n).padStart(2, "0");
   const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
   const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nachman//Birthdays//HE", "CALSCALE:GREGORIAN", "X-WR-CALNAME:ימי הולדת"];
+  const today = startOfToday();
   for (const p of list) {
-    const [y, m, d] = p.birthDate.split("-").map(Number);
-    const leap = m === 2 && d === 29;
-    const sy = leap ? (isLeap(y) ? y : y + (4 - (y % 4))) : y;
-    const end = new Date(Date.UTC(sy, m - 1, d + 1));
     const name = fullName(p);
-    L.push("BEGIN:VEVENT", `UID:${p.id}@birthdays`, `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${sy}${pad(m)}${pad(d)}`,
-      `DTEND;VALUE=DATE:${end.getUTCFullYear()}${pad(end.getUTCMonth() + 1)}${pad(end.getUTCDate())}`,
-      leap ? "RRULE:FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1" : "RRULE:FREQ=YEARLY",
-      `SUMMARY:${esc("🎂 יום הולדת ל" + name)}`);
-    if (p.giftIdeas) L.push(`DESCRIPTION:${esc("רעיונות למתנה: " + p.giftIdeas)}`);
-    L.push("TRANSP:TRANSPARENT",
-      ...[...ICS_PREF.days].sort((a, b) => b - a).flatMap((d) => [
-        "BEGIN:VALARM", "ACTION:DISPLAY",
-        `DESCRIPTION:${esc(d === 0 ? "🎂 היום יום הולדת ל" + name + " – להגיד מזל טוב!" : "🎁 " + dayWhen(d) + " יום הולדת ל" + name + " – לקנות מתנה")}`,
-        `TRIGGER:${d === 0 ? `PT${ICS_PREF.hour}H` : `-P${d - 1}DT${24 - ICS_PREF.hour}H`}`, "END:VALARM"]),
-      "END:VEVENT");
+    let t = nextOcc(p.birthDate, today, true, p.afterSunset);
+    for (let k = 0; k < 10; k++) {
+      const e = addDays(t, 1), ds = (x) => `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}`;
+      L.push("BEGIN:VEVENT", `UID:${p.id}-${ds(t)}@birthdays`, `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${ds(t)}`, `DTEND;VALUE=DATE:${ds(e)}`,
+        `SUMMARY:${esc("🎂 יום הולדת ל" + name)}`);
+      if (p.giftIdeas) L.push(`DESCRIPTION:${esc("רעיונות למתנה: " + p.giftIdeas)}`);
+      L.push("TRANSP:TRANSPARENT",
+        ...[...ICS_PREF.days].sort((a, b) => b - a).flatMap((d) => [
+          "BEGIN:VALARM", "ACTION:DISPLAY",
+          `DESCRIPTION:${esc(d === 0 ? "🎂 היום יום הולדת ל" + name + " – להגיד מזל טוב!" : "🎁 " + dayWhen(d) + " יום הולדת ל" + name + " – לקנות מתנה")}`,
+          `TRIGGER:${d === 0 ? `PT${ICS_PREF.hour}H` : `-P${d - 1}DT${24 - ICS_PREF.hour}H`}`, "END:VALARM"]),
+        "END:VEVENT");
+      t = nextOcc(p.birthDate, addDays(t, 1), true, p.afterSunset);
+    }
   }
   L.push("END:VCALENDAR");
   return L.join("\r\n");
@@ -236,8 +237,8 @@ function eventsInMonth(people, y, m) {
     }
   }
   for (const w of anniversaries(people)) {
-    const t = nextOcc(w.date, start, false, false);
-    if (t < end) out.push({ kind: "w", day: t.getDate(), p: w.a, b: w.b, age: t.getFullYear() - parseDate(w.date).getFullYear() });
+    const t = nextOcc(w.date, start, true, false);
+    if (t < end) out.push({ kind: "w", day: t.getDate(), p: w.a, b: w.b, age: hebParts(t).year - hebParts(parseDate(w.date)).year });
   }
   return out.sort((a, b) => a.day - b.day);
 }
@@ -1321,6 +1322,8 @@ function App({ userId, email }) {
   const [settings, setSettings] = useState(() => (c0 && c0.settings) || { yearly_budget: null, notify_hour: 9, remind_days: [30, 7, 1, 0] });
   const [ownerId, setOwnerId] = useState((c0 && c0.owner) || userId);
   const [offline, setOffline] = useState(false);
+  const dayNow = () => { const d = new Date(); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
+  const [dayKey, setDayKey] = useState(dayNow);
   const [undo, setUndo] = useState(null);
   const pending = React.useRef(null);
   const [profile, setProfile] = useState({ name: "", path: null, url: null, email });
@@ -1387,6 +1390,11 @@ function App({ userId, email }) {
     }
   };
   useEffect(() => { load().then(() => { if (navigator.onLine) setTimeout(() => prepareOffline(true), 4000); }); }, []);
+  useEffect(() => {
+    const vis = () => { if (document.visibilityState === "visible" && dayNow() !== dayKey) { setDayKey(dayNow()); if (navigator.onLine) load(); } };
+    document.addEventListener("visibilitychange", vis); window.addEventListener("focus", vis);
+    return () => { document.removeEventListener("visibilitychange", vis); window.removeEventListener("focus", vis); };
+  }, [dayKey]);
   useEffect(() => { const on = () => load(); window.addEventListener("online", on); const off = () => setOffline(true); window.addEventListener("offline", off); return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); }; }, []);
   const needNet = () => { if (offline || !navigator.onLine) { alert("אין חיבור לאינטרנט. במצב הזה אפשר רק לצפות."); return true; } return false; };
 
@@ -1414,22 +1422,22 @@ function App({ userId, email }) {
     setEditing(undefined); setDetailId(person.id);
     await load();
   };
-  const doRemove = async (id, snapshot) => {
+  const doRemove = async (id, snapshot, reload = true) => {
     const p = snapshot.find((x) => x.id === id);
     const { error } = await sb.from("birthdays").delete().eq("id", id);
     if (error) { alert(error.message); await load(); return; }
     for (const c of snapshot.filter((x) => (x.parentIds || []).includes(id))) await sb.from("birthdays").update({ parent_ids: c.parentIds.filter((x) => x !== id) }).eq("id", c.id);
     if (p && p.photoPath) await sb.storage.from(BUCKET).remove([p.photoPath]);
-    await load();
+    if (reload) await load();
   };
-  const flushPending = () => { const pd = pending.current; if (pd) { clearTimeout(pd.timer); pending.current = null; setUndo(null); pd.run(); } };
+  const flushPending = () => { const pd = pending.current; if (pd) { clearTimeout(pd.timer); pending.current = null; setUndo(null); pd.run(false); } };
   const remove = async (id) => {
     if (needNet()) return;
     flushPending();
     const snapshot = people, p = people.find((x) => x.id === id);
     setPeople(people.filter((x) => x.id !== id)); setEditing(undefined); setDetailId(null);
-    const run = () => doRemove(id, snapshot);
-    const timer = setTimeout(() => { pending.current = null; setUndo(null); run(); }, 7000);
+    const run = (reload = true) => doRemove(id, snapshot, reload);
+    const timer = setTimeout(() => { pending.current = null; setUndo(null); run(true); }, 7000);
     pending.current = { timer, run };
     setUndo({ name: p ? p.firstName : "", back: () => { clearTimeout(timer); pending.current = null; setUndo(null); setPeople(snapshot); } });
   };
@@ -1477,7 +1485,7 @@ function App({ userId, email }) {
             <button className="head-btn head-av" onClick={() => setTab("settings")} aria-label="פרופיל והגדרות"><UserAvatar profile={profile} size={48} /></button>
           </div>
         </div>
-        <div key={tab} className="fade">
+        <div key={`${tab}-${dayKey}`} className="fade">
           {tab === "birthdays" && <BirthdaysTab people={people} onOpen={open} />}
           {tab === "calendar" && <CalendarTab people={people} gifts={gifts} settings={settings} onBudget={(v) => saveSettings({ yearly_budget: v })} onOpen={open} />}
           {tab === "tree" && <TreeTab people={people} onOpen={open} />}
