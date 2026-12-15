@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f2f2f7">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob: https://xxezbdryqyytsidsqskp.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="החתונה">
 <style>
@@ -842,7 +842,7 @@ function makeXlsx(){const X=v=>esc(String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1
 const BK='wedding-backup-at',FIRST='wedding-first-at',DAY=864e5;
 const store=(k,v)=>{try{if(v===undefined)return +localStorage.getItem(k)||0;localStorage.setItem(k,v)}catch(e){return 0}};
 const EDITS='wedding-edits',SN='wedding-snaps';let snT;
-const noteChange=()=>{store(EDITS,store(EDITS)+1);clearTimeout(snT);snT=setTimeout(()=>snapNow(),20000)};
+const noteChange=()=>{store(EDITS,store(EDITS)+1);clearTimeout(snT);snT=setTimeout(()=>snapNow(),20000);try{cloudSchedule()}catch(e){}};
 const snaps=()=>{try{const l=JSON.parse(localStorage.getItem(SN));return Array.isArray(l)?l:[]}catch(e){return[]}};
 function snapNow(force){try{if(!S.gifts.length&&!S.exp.length)return;const j=JSON.stringify(S),l=snaps();if(l[0]&&l[0].j===j)return;if(!force&&l[0]&&Date.now()-l[0].t<6*36e5)return;
  l.unshift({t:Date.now(),g:S.gifts.length,e:S.exp.length,j});l.length=Math.min(l.length,5);
@@ -860,10 +860,10 @@ function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  sheet('גיבוי ונתונים',`<button class="row list" id="dc" style="margin-bottom:14px"><span class="m">מסמכים</span><span class="chev">❮</span></button><h2>עדכון נתונים</h2><label class="drop" id="drop"><b>בחירת קובץ</b>או גרירה לכאן · Excel (xlsx) / CSV<input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt,.json"></label>
  <label>או הדבקת טבלה (כולל שורת כותרות)</label><textarea class="in" id="paste" rows="4" placeholder="ספק&#9;סכום&#9;סטטוס"></textarea><div class="acts"><button class="btn sec" id="rd">קריאת הטבלה</button></div><div id="msg" class="mut" style="margin-top:8px"></div>
  <h2 style="margin-top:20px">ייצוא</h2><div class="acts" style="margin-top:0"><button class="btn" id="xl">הורדת אקסל מעודכן</button></div>
- <p class="mut" style="margin-top:8px">גרסה 1138-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
+ <p class="mut" style="margin-top:8px">גרסה 1138-1512</p>${cloudHtml()}<h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
  ${typeof restore==='function'?`<h2 style="margin-top:20px">סנכרון בין אייפון לאייפד</h2><div class="acts" style="margin-top:0"><button class="btn" id="cb">העתקת גיבוי</button></div><textarea class="in" id="pb" rows="3" dir="ltr" placeholder="כאן מדביקים את הגיבוי מהמכשיר השני" style="margin-top:8px"></textarea><div class="acts"><button class="btn sec" id="rb">שחזור מהטקסט</button></div><p class="mut" style="margin-top:6px">מתנות והוצאות בלבד. מסמכים עוברים בקובץ הגיבוי.</p>`:''}
  <div class="acts"><button class="btn del" id="rs">מחיקת כל הנתונים</button></div>
- <p class="mut" style="margin-top:12px">${saved?'השינויים נשמרים בדפדפן הזה בלבד, ולא מסתנכרנים בין מכשירים.':'הדפדפן לא מאפשר שמירה כרגע, ושינויים יאבדו בסגירה.'}</p>`);
+ <p class="mut" style="margin-top:12px">${saved?(cget()?'השינויים נשמרים בדפדפן ומגובים לענן הפרטי שלך.':'השינויים נשמרים בדפדפן הזה בלבד, ולא מסתנכרנים בין מכשירים.'):'הדפדפן לא מאפשר שמירה כרגע, ושינויים יאבדו בסגירה.'}</p>`);
  const load=async f=>{if(!f)return;if(/\.json$/i.test(f.name))return restore(f);$('#msg').textContent='קורא את הקובץ...';try{const buf=await f.arrayBuffer();let sheets;
    if(/\.xlsx$/i.test(f.name))sheets=await readXlsx(buf);else{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){t=new TextDecoder('windows-1255').decode(buf)}sheets=[parseText(t)]}
    preview(extract(sheets))}catch(err){$('#msg').textContent='לא הצלחתי לקרוא את הקובץ: '+err.message}};
@@ -873,7 +873,7 @@ function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   $('#rb').onclick=async()=>{const t=$('#pb').value.trim();await restore({text:async()=>t});$('#msg').scrollIntoView({block:'center'})}}
  $('#rd').onclick=()=>preview(extract([parseText($('#paste').value)]));
  const copy=async(btn,rows)=>{const t=rows.map(r=>r.map(q1).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);btn.textContent='הועתק ✓'}catch(e){$('#paste').value=t;$('#paste').select();btn.textContent='סומן בתיבה למעלה'}};
- wireBackup();$('#dc').onclick=()=>go('docs');
+ wireBackup();wireCloud();$('#dc').onclick=()=>go('docs');
  $('#cg').onclick=e=>copy(e.target,[['שם האורח','סכום','איך שילם','קטגוריה','הערות','כמות מגיעים'],...S.gifts.map(x=>[x.n,x.a,x.m,x.g,x.note,x.c])]);
  $('#ce').onclick=e=>copy(e.target,[['ספק','קטגוריה','סכום','מקדמה','סטטוס'],...S.exp.map(x=>[x.n,x.k,x.a,x.d,x.s])]);
  armDelete($('#rs'),()=>{const {theme}=S;S={...seed(),theme};idb('readwrite',s=>s.clear()).catch(()=>{});save();close();render()});
@@ -883,14 +883,14 @@ const person2='M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7z M2.5 19.5c0-3.6 2.9-5
 /* documents stay on this device only (IndexedDB) */
 const SLOTS=['תעודת נישואין','הזמנה לחתונה'];
 const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('wedding-docs',1);o.onupgradeneeded=()=>o.result.createObjectStore('f',{keyPath:'id'});o.onerror=()=>rej(o.error);
- o.onsuccess=()=>{const db=o.result,t=db.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>{db.close();res(q&&q.result)};t.onerror=t.onabort=()=>{db.close();rej(t.error)}}});
+ o.onsuccess=()=>{const db=o.result,t=db.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>{db.close();res(q&&q.result);if(mode==='readwrite')try{cloudSchedule()}catch(e){}};t.onerror=t.onabort=()=>{db.close();rej(t.error)}}});
 async function docs(){$('#main').innerHTML='<p class="mut">טוען...</p>';let l;try{l=await idb('readonly',s=>s.getAll())}catch(e){$('#main').innerHTML='<p class="card">הדפדפן לא מאפשר לשמור מסמכים כרגע.</p>';return}
  if(tab!=='docs')return;
  const row=d=>`<button class="row" data-d="${d.id}"><div class="m"><div>${esc(d.title)}</div><div class="mut">${esc(d.name)}</div></div><span class="tag">פתיחה</span></button>`;
  const empty=t=>`<label class="row" style="margin:0;color:var(--ink);font-size:16px"><div class="m"><div>${t}</div><div class="mut">עדיין לא נוסף</div></div><span class="tag" style="color:var(--acc)">+ הוספה</span><input type="file" hidden data-t="${t}" accept=".pdf,image/*"></label>`;
  $('#main').innerHTML=`<h2 style="margin:0 4px 8px">מסמכים</h2><div class="list">${SLOTS.map(t=>{const m=l.filter(d=>d.title===t);return m.length?m.map(row).join(''):empty(t)}).join('')}${l.filter(d=>!SLOTS.includes(d.title)).map(row).join('')}</div>
  <div class="acts"><label class="btn" style="margin:0;color:#fff;text-align:center;flex:1;font-size:16px">+ מסמך נוסף<input type="file" hidden data-t="" accept=".pdf,image/*"></label></div>
- <p class="mut" style="margin:12px 4px">המסמכים נשמרים רק במכשיר הזה ולא עולים לאינטרנט. כדאי להשאיר את הקובץ המקורי גם ב״קבצים״.</p>`;
+ <p class="mut" style="margin:12px 4px">${cget()?'המסמכים נשמרים במכשיר ומגובים לענן הפרטי שלך.':'המסמכים נשמרים רק במכשיר הזה ולא עולים לאינטרנט.'} כדאי להשאיר את הקובץ המקורי גם ב״קבצים״.</p>`;
  document.querySelectorAll('[data-t]').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;try{await idb('readwrite',s=>s.put({id:uid(),title:i.dataset.t||f.name.replace(/\.[^.]+$/,''),name:f.name,blob:f}));docs()}catch(e){sheet('שגיאה','<p>לא הצלחתי לשמור את הקובץ. ייתכן שאין מספיק מקום.</p>')}});
  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>openDoc(l.find(d=>d.id==b.dataset.d)))}
 function openDoc(d){const url=URL.createObjectURL(d.blob),img=d.blob.type.startsWith('image/');
@@ -910,6 +910,49 @@ async function restore(f){const m=$('#msg');let o;try{o=JSON.parse(await f.text(
  o.S.gifts.concat(o.S.exp).forEach(x=>x.id=+x.id||uid());
  $('#ok').onclick=async()=>{try{if(o.docs){const list=[];for(const d of o.docs)list.push({id:d.id,title:d.title,name:d.name,blob:await(await fetch(d.data)).blob()});
    await idb('readwrite',s=>{s.clear();list.forEach(d=>s.put(d))})}S=safeState(o.S);save();applyTheme();close();render()}catch(e){m.textContent='השחזור נכשל.'}}}
+/* cloud backup: copies gifts, expenses and documents to the owner's private Supabase space (same login as the study site).
+   It only ever uploads on its own; the data on this device is replaced only by the "restore" button after a confirmation. */
+const SBU='https://xxezbdryqyytsidsqskp.supabase.co',SBK='sb_publishable_0hN4mzpIJbJiUA7MWMYnUA_JXmeaLCC',CS='wedding-cloud',CDM='wedding-cloud-docs';
+const cget=()=>{try{return JSON.parse(localStorage.getItem(CS))||null}catch(e){return null}};
+const cset=o=>{try{o?localStorage.setItem(CS,JSON.stringify(o)):localStorage.removeItem(CS)}catch(e){}};
+const cdocs=()=>{try{return JSON.parse(localStorage.getItem(CDM))||{}}catch(e){return{}}};
+const cfetch=(path,opt={},tok)=>{const h={apikey:SBK,...(opt.headers||{})};if(tok)h.Authorization='Bearer '+tok;return fetch(SBU+path,{...opt,headers:h,cache:'no-store'})};
+async function cauth(body,grant){const r=await cfetch('/auth/v1/token?grant_type='+grant,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.access_token)throw new Error(r.status>=400&&r.status<500?'bad':'net');return{at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:j.user&&j.user.id}}
+let cref=null;
+async function ctoken(){const s=cget();if(!s)throw new Error('out');if(Date.now()<s.exp)return s;
+ if(!cref)cref=cauth({refresh_token:s.rt},'refresh_token').then(n=>{const m={...cget(),...n,uid:n.uid||s.uid};cset(m);return m}).finally(()=>{cref=null});return cref}
+let cbusy=false,cT;
+function cloudSchedule(){if(!cget())return;clearTimeout(cT);cT=setTimeout(()=>cloudBackup(true),6000)}
+function cstat(e){const el=$('#cst'),s=cget();if(!el||!s)return;
+ el.textContent=e==='...'?'מגבה לענן...':e?(e.message==='net'||e instanceof TypeError?'אין חיבור כרגע. הגיבוי יתבצע שוב בשינוי הבא.':e.message==='bad'?'ההתחברות פגה. התנתק והתחבר מחדש.':'הגיבוי נכשל. אפשר ללחוץ "גיבוי עכשיו".'):('מחובר כ-'+s.email+'.'+(s.last?' גיבוי אחרון: '+new Date(s.last).toLocaleString('he-IL')+'.':''))}
+async function cloudBackup(silent){if(cbusy||!cget())return;if(!S.gifts.length&&!S.exp.length)return;cbusy=true;cstat('...');
+ try{const s=await ctoken(),l=await idb('readonly',x=>x.getAll()).catch(()=>[]),man=cdocs(),out=[],nm={};
+  for(const d of l){let m=man[d.id];if(!m||m.size!==d.blob.size){const path=s.uid+'/wedding/'+d.id,r=await cfetch('/storage/v1/object/app-files/'+path,{method:'POST',headers:{'Content-Type':d.blob.type||'application/octet-stream','x-upsert':'true'},body:d.blob},s.at);if(!r.ok)throw new Error('docs');m={path,size:d.blob.size}}
+   nm[d.id]=m;out.push({id:d.id,title:d.title,name:d.name,type:d.blob.type,path:m.path,size:m.size})}
+  const data={app:'wedding',v:1,S,docs:out,at:Date.now()},now=new Date().toISOString();
+  const r=await cfetch('/rest/v1/app_backups?on_conflict=user_id,app',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},
+   body:JSON.stringify(['wedding','wedding-day-'+new Date().getDay()].map(app=>({user_id:s.uid,app,data,updated_at:now})))},s.at);
+  if(!r.ok)throw new Error('data');
+  try{localStorage.setItem(CDM,JSON.stringify(nm))}catch(e){}
+  cset({...cget(),last:Date.now()});markBackup();cstat()}
+ catch(e){cstat(e)}finally{cbusy=false}}
+async function cloudRestore(){const m=$('#cmsg');m.textContent='טוען מהענן...';
+ try{const s=await ctoken(),r=await cfetch('/rest/v1/app_backups?app=eq.wedding&select=data,updated_at',{},s.at),j=await r.json(),o=r.ok&&j[0]&&j[0].data;
+  if(!o||o.app!=='wedding'||!o.S||!Array.isArray(o.S.gifts)||!Array.isArray(o.S.exp))throw new Error('none');
+  m.innerHTML=`<div class="card" style="margin-top:8px"><p>בגיבוי בענן (${new Date(j[0].updated_at).toLocaleString('he-IL')}): ${o.S.gifts.length} מתנות, ${o.S.exp.length} הוצאות, ${(o.docs||[]).length} מסמכים. הוא <b>יחליף</b> את מה שבמכשיר הזה. עותק של המצב הנוכחי נשמר קודם.</p><div class="acts"><button class="btn" id="cok">שחזור</button></div></div>`;
+  $('#cok').onclick=async()=>{try{const list=[];for(const d of o.docs||[]){const rr=await cfetch('/storage/v1/object/authenticated/app-files/'+d.path,{},s.at);if(!rr.ok)throw 0;list.push({id:d.id,title:d.title,name:d.name,blob:await rr.blob()})}
+   snapNow(true);if(o.docs)await idb('readwrite',st=>{st.clear();list.forEach(d=>st.put(d))});o.S.gifts.concat(o.S.exp).forEach(x=>x.id=+x.id||uid());S=safeState(o.S);save();applyTheme();close();render()}catch(e){m.textContent='השחזור נכשל. לא שונה כלום במכשיר.'}}}
+ catch(e){m.textContent='לא מצאתי גיבוי בענן או שאין חיבור.'}}
+function cloudHtml(){const s=cget();
+ if(!s)return `<h2 style="margin-top:20px">גיבוי אוטומטי לענן</h2><p class="mut" style="margin-bottom:8px">התחבר פעם אחת עם האימייל והסיסמה של האתר שלך, והמתנות, ההוצאות והמסמכים יגובו לבד אחרי כל שינוי, במקום פרטי שרק אתה רואה.</p><input class="in" id="ce1" type="email" dir="ltr" autocomplete="username" placeholder="אימייל" style="margin-bottom:8px"><input class="in" id="ce2" type="password" dir="ltr" autocomplete="current-password" placeholder="סיסמה"><div class="acts"><button class="btn" id="clog">התחברות והפעלת גיבוי</button></div><p class="mut" id="cmsg" style="margin-top:8px"></p>`;
+ return `<h2 style="margin-top:20px">גיבוי אוטומטי לענן</h2><p class="mut" id="cst"></p><div class="acts" style="margin-top:8px"><button class="btn" id="cnow">גיבוי עכשיו</button><button class="btn sec" id="crs">שחזור מהענן</button></div><div class="acts" style="margin-top:8px"><button class="btn sec" id="cout">התנתקות</button></div><div id="cmsg"></div>`}
+function wireCloud(){const g=$('#clog');
+ if(g)g.onclick=async()=>{const m=$('#cmsg'),em=$('#ce1').value.trim(),pw=$('#ce2').value;if(!em||!pw){m.textContent='כתוב אימייל וסיסמה';return}m.textContent='מתחבר...';
+  try{const n=await cauth({email:em,password:pw},'password');cset({...n,email:em});settings();cloudBackup()}catch(e){m.textContent=e.message==='bad'?'האימייל או הסיסמה לא נכונים':'אין חיבור לענן'}};
+ if($('#cnow'))$('#cnow').onclick=()=>cloudBackup();if($('#crs'))$('#crs').onclick=cloudRestore;
+ if($('#cout'))$('#cout').onclick=()=>{cset(null);try{localStorage.removeItem(CDM)}catch(e){}settings()};cstat()}
+{const s=cget();if(s)setTimeout(()=>{if(!s.last||Date.now()-s.last>6*36e5||store(EDITS)>0)cloudBackup(true)},4000)}
 const TABS=[['dash','דשבורד',['<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9M12 12l-6.4 6.4"/>','<path class="f" d="M11 2.6V12.4l-6.800 6.800A9.500 9.500 0 0 1 11 2.6z"/><path class="f" d="M13 2.6A9.500 9.500 0 0 1 21.400 11H13z"/><path class="f" d="M21.400 13A9.500 9.500 0 0 1 6 20.600L13.400 13z"/>']],
 ['groups','קבוצות',[`<path d="${person2}"/>`,`<path class="f" d="${person2}"/>`]],
 ['guests','אורחים',['<rect x="3" y="4" width="18" height="16" rx="3.500"/><path d="M7.500 9h.01M7.500 12h.01M7.500 15h.01M11 9h6M11 12h6M11 15h6"/>','<rect class="f" x="3" y="4" width="18" height="16" rx="3.500"/><path class="cut" d="M7.500 9h.01M7.500 12h.01M7.500 15h.01M11 9h6M11 12h6M11 15h6"/>']],
@@ -1140,7 +1183,7 @@ if(loadNote==='unreadable')setTimeout(()=>iosAlert('לא הצלחנו לקרוא
 applyTheme();applyType();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
-const BUILD='20261215113835';
+const BUILD='20261216004500';
 async function checkVersion(){try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
  if(/^\d{14}$/.test(v)&&v!==BUILD&&!$('#modal').innerHTML&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);await fetch('index.html',{cache:'reload'});location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});checkVersion();
