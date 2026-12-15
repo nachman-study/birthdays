@@ -340,6 +340,11 @@ svg.chv.bk{transform:scaleX(-1);stroke:var(--acc);width:9px}
 :root[data-theme=dark] #ialert .abox{background:rgba(44,44,46,.94)}
 #ialert .atx{padding:18px 16px 16px;text-align:center}#ialert b{font-size:17px;font-weight:600;display:block}#ialert p{font-size:13px;margin-top:4px;color:var(--ink)}
 #ialert .abt{display:flex;border-top:.5px solid var(--sep)}#ialert .abt button{flex:1;height:44px;font-size:17px;color:var(--acc)}#ialert .abt button+button{border-inline-start:.5px solid var(--sep);font-weight:600}#ialert .abt button.bad{color:var(--rst)}
+
+.hrow{min-height:44px}
+header h1{transition:font-size .2s ease,font-weight .2s}
+header.sm h1{font-size:17px;font-weight:600}
+header{transition:box-shadow .2s}header.sm{box-shadow:0 .5px 0 var(--sep)}
 </style>
 <div class="wrap">
 <header><div class="hrow"><h1 id="ttl" role="button" aria-label="חזרה לראש העמוד">מתנות החתונה</h1><div class="acts-top"><button class="ib" id="addB" aria-label="הוספה מהירה"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg></button><button class="ib" id="setB" aria-label="ייבוא אקסל, גיבוי ומסמכים"><svg viewBox="0 0 24 24"><path d="M12 14.500V3M8.500 6.500L12 3l3.500 3.500M8.500 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.500"/></svg></button><button class="ib" id="gearB" aria-label="הגדרות"><svg viewBox="0 0 24 24"><path d="M10.03 4.66L10.61 2.10L13.39 2.10L13.97 4.66L15.80 5.42L18.02 4.01L19.99 5.98L18.58 8.20L19.34 10.03L21.90 10.61L21.90 13.39L19.34 13.97L18.58 15.80L19.99 18.02L18.02 19.99L15.80 18.58L13.97 19.34L13.39 21.90L10.61 21.90L10.03 19.34L8.20 18.58L5.98 19.99L4.01 18.02L5.42 15.80L4.66 13.97L2.10 13.39L2.10 10.61L4.66 10.03L5.42 8.20L4.01 5.98L5.98 4.01L8.20 5.42Z"/><circle cx="12" cy="12" r="3.3"/></svg></button></div></div><p>הסיכום שלנו</p></header>
@@ -366,7 +371,7 @@ S=safeState(S);
 /* anything loaded from storage or a backup file is coerced to plain numbers */
 function safeState(o){const n=v=>v==null||v===''||!isFinite(+v)?null:+v,list=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').map((x,i)=>{x.id=n(x.id)||Date.now()+i;x.n=String(x.n??'');for(const k of ['a','c','d','retA'])if(k in x)x[k]=n(x[k]);return x});
  o.gifts=list(o.gifts);o.exp=list(o.exp);for(const k of ['meal','def'])if(k in o)o[k]=n(o[k]);if(o.theme!=='light'&&o.theme!=='dark')o.theme=null;{const g={};if(o.gcol&&typeof o.gcol==='object')for(const k in o.gcol)if(/^#[0-9a-f]{6}$/i.test(o.gcol[k]))g[k]=o.gcol[k];o.gcol=g}return o}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saved=true}catch(e){saved=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saved=true}catch(e){saved=false}try{if(typeof noteChange==='function')noteChange()}catch(e){}}
 const uid=()=>Date.now()+Math.floor(Math.random()*1e6);
 let tab='dash', q='', fg='', sort='desc', F={side:'',g:'',m:'',r:-1,miss:false}, shown=40;
 const RANGES=[['עד 400',0,400],['401–700',400,700],['701–1,200',700,1200],['מעל 1,200',1200,Infinity]];
@@ -666,11 +671,17 @@ function makeXlsx(){const X=v=>esc(String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1
   ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,s[1]])])}
 const BK='wedding-backup-at',FIRST='wedding-first-at',DAY=864e5;
 const store=(k,v)=>{try{if(v===undefined)return +localStorage.getItem(k)||0;localStorage.setItem(k,v)}catch(e){return 0}};
-const markBackup=()=>{store(BK,Date.now());document.querySelector('#bkwarn')?.remove()};
+const EDITS='wedding-edits',SN='wedding-snaps';let snT;
+const noteChange=()=>{store(EDITS,store(EDITS)+1);clearTimeout(snT);snT=setTimeout(()=>snapNow(),20000)};
+const snaps=()=>{try{const l=JSON.parse(localStorage.getItem(SN));return Array.isArray(l)?l:[]}catch(e){return[]}};
+function snapNow(force){try{if(!S.gifts.length&&!S.exp.length)return;const j=JSON.stringify(S),l=snaps();if(l[0]&&l[0].j===j)return;if(!force&&l[0]&&Date.now()-l[0].t<6*36e5)return;
+ l.unshift({t:Date.now(),g:S.gifts.length,e:S.exp.length,j});l.length=Math.min(l.length,5);
+ for(;;){try{localStorage.setItem(SN,JSON.stringify(l));break}catch(e){if(l.length<=1)break;l.pop()}}}catch(e){}}
+const markBackup=()=>{store(BK,Date.now());store(EDITS,0);document.querySelector('#bkwarn')?.remove()};
 let bkHidden=false;
 function backupReminder(){if(!S.gifts.length&&!S.exp.length)return;if(!store(FIRST))store(FIRST,Date.now());
- const last=store(BK)||store(FIRST);if(bkHidden||tab!=='dash'||Date.now()-last<14*DAY)return;
- $('#main').insertAdjacentHTML('afterbegin',`<div class="bkwarn" id="bkwarn"><button id="bkgo"><b>${store(BK)?'עברו יותר משבועיים מהגיבוי האחרון':'עדיין לא נשמר גיבוי'}</b><span>לחיצה לשמירת גיבוי</span></button><button id="bkno" aria-label="הסתרה">✕</button></div>`);
+ const last=store(BK)||store(FIRST);const ed=store(EDITS),old=Date.now()-last>=7*DAY;if(bkHidden||tab!=='dash'||(!old&&ed<20))return;
+ $('#main').insertAdjacentHTML('afterbegin',`<div class="bkwarn" id="bkwarn"><button id="bkgo"><b>${!store(BK)?'עדיין לא נשמר גיבוי':old?'עברה יותר משבוע מהגיבוי האחרון':'נעשו '+ed+' שינויים מאז הגיבוי האחרון'}</b><span>לחיצה לשמירת גיבוי</span></button><button id="bkno" aria-label="הסתרה">✕</button></div>`);
  $('#bkgo').onclick=settings;$('#bkno').onclick=()=>{bkHidden=true;$('#bkwarn').remove()}}
 async function exportXlsx(){const d=new Date(),name=`wedding-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.xlsx`,blob=makeXlsx(),file=new File([blob],name,{type:blob.type});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});markBackup();return}catch(e){if(e.name==='AbortError')return}}
@@ -679,7 +690,7 @@ function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  sheet('גיבוי ונתונים',`<button class="row list" id="dc" style="margin-bottom:14px"><span class="m">מסמכים</span><span class="chev">❮</span></button><h2>עדכון נתונים</h2><label class="drop" id="drop"><b>בחירת קובץ</b>או גרירה לכאן · Excel (xlsx) / CSV<input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt,.json"></label>
  <label>או הדבקת טבלה (כולל שורת כותרות)</label><textarea class="in" id="paste" rows="4" placeholder="ספק&#9;סכום&#9;סטטוס"></textarea><div class="acts"><button class="btn sec" id="rd">קריאת הטבלה</button></div><div id="msg" class="mut" style="margin-top:8px"></div>
  <h2 style="margin-top:20px">ייצוא</h2><div class="acts" style="margin-top:0"><button class="btn" id="xl">הורדת אקסל מעודכן</button></div>
- <p class="mut" style="margin-top:8px">גרסה 1010-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
+ <p class="mut" style="margin-top:8px">גרסה 1015-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
  ${typeof restore==='function'?`<h2 style="margin-top:20px">סנכרון בין אייפון לאייפד</h2><div class="acts" style="margin-top:0"><button class="btn" id="cb">העתקת גיבוי</button></div><textarea class="in" id="pb" rows="3" dir="ltr" placeholder="כאן מדביקים את הגיבוי מהמכשיר השני" style="margin-top:8px"></textarea><div class="acts"><button class="btn sec" id="rb">שחזור מהטקסט</button></div><p class="mut" style="margin-top:6px">מתנות והוצאות בלבד. מסמכים עוברים בקובץ הגיבוי.</p>`:''}
  <div class="acts"><button class="btn del" id="rs">מחיקת כל הנתונים</button></div>
  <p class="mut" style="margin-top:12px">${saved?'השינויים נשמרים בדפדפן הזה בלבד, ולא מסתנכרנים בין מכשירים.':'הדפדפן לא מאפשר שמירה כרגע, ושינויים יאבדו בסגירה.'}</p>`);
@@ -844,7 +855,7 @@ $('#gearB').onclick=()=>prefs();
 matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>{if(!S.theme)applyTheme()});
 const GI={gear:'M12 8.500a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7zM12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100',
  lock:'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z',down:'M12 4v11M7.500 11L12 15.500L16.500 11M5 20h14',up:'M12 15V4M7.500 8L12 3.500L16.500 8M5 20h14',doc:'M7 3h7l4 4v14H7zM14 3v4h4',check:'M4.500 12.500l5 5L19.500 7',folder:'M3 7h6l2 2h10v10H3z',cloud:'M7 18a4.500 4.500 0 0 1 0-9a6 6 0 0 1 11.400 1.500A3.800 3.800 0 0 1 17.500 18z'};
-Object.assign(GI,{moon:'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z',people:'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM3 19c0-3 2.700-5 6-5s6 2 6 5M16 5.500a3 3 0 0 1 0 5.500M18 14c2 .6 3 2.200 3 5',share:'M12 15V4M7.500 8L12 3.500L16.500 8M6 12H5v9h14v-9h-1',copy:'M9 9h11v11H9zM5 15V4h11',warn:'M12 4l9 16H3zM12 10v4.500M12 17.200v.1'});
+Object.assign(GI,{clock:'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7v5l3 2',moon:'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z',people:'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM3 19c0-3 2.700-5 6-5s6 2 6 5M16 5.500a3 3 0 0 1 0 5.500M18 14c2 .6 3 2.200 3 5',share:'M12 15V4M7.500 8L12 3.500L16.500 8M6 12H5v9h14v-9h-1',copy:'M9 9h11v11H9zM5 15V4h11',warn:'M12 4l9 16H3zM12 10v4.500M12 17.200v.1'});
 const GCOL=['#007AFF','#34C759','#FF9500','#FF3B30','#AF52DE','#5AC8FA','#FFCC00','#FF2D55','#8E8E93'];
 const isDarkNow=()=>S.theme==='dark'||(!S.theme&&matchMedia('(prefers-color-scheme:dark)').matches);
 function navSheet(title,html,back){sheet(title,html);const h=$('.sh');
@@ -860,7 +871,7 @@ function prefs(){const dark=isDarkNow(),pin=!!pinGet(),nBad=new Set(findings().f
  <label class="ir">${ic('#007AFF',GI.lock)}<span class="t" id="pl">נעילת פרטיות (קוד PIN)</span><input type="checkbox" class="sw" id="pinsw" role="switch" aria-labelledby="pl" ${pin?'checked':''}></label>${pin?irow('pChg','#007AFF','lock','שינוי קוד בן 4 ספרות'):''}</div>
  <p class="igf">${S.theme?'המראה נקבע ידנית. <button type="button" id="dauto" class="lnk">חזרה לאוטומטי</button>':'כרגע המראה עוקב אחרי המכשיר.'} הקוד מסתיר את המסך, אבל לא מצפין את הנתונים.</p>
  <div class="ig">${irow('pGrp','#FF9500','people','ניהול ואיחוד קבוצות')}${irow('pAud','#FFCC00','warn','בדיקת תקינות נתונים','',nBad)}</div>
- <div class="ig">${irow('pImp','#34C759','down','ייבוא אקסל מעודכן (מיזוג חכם)')}${irow('pXl','#32ADE6','up','ייצוא לאקסל / סיכום PDF')}${irow('pData','#8E8E93','copy','העתקת גיבוי בין מכשירים')}${typeof docs==='function'?irow('pDocs','#5856D6','folder','מסמכים'):''}</div>
+ <div class="ig">${irow('pImp','#34C759','down','ייבוא אקסל מעודכן (מיזוג חכם)')}${irow('pXl','#32ADE6','up','ייצוא לאקסל / סיכום PDF')}${irow('pSnap','#30B0C7','clock','גיבויים אוטומטיים במכשיר',snaps().length||'')}${irow('pData','#8E8E93','copy','העתקת גיבוי בין מכשירים')}${typeof docs==='function'?irow('pDocs','#5856D6','folder','מסמכים'):''}</div>
  <div class="ig"><button class="ir red" id="pRst">איפוס כל הנתונים</button></div>
  <p class="igf c" id="pinfo">הנתונים נשמרים רק במכשיר הזה.${typeof BUILD!=='undefined'?` גרסה ${BUILD.slice(8,10)}${BUILD.slice(10,12)}-${BUILD.slice(6,8)}${BUILD.slice(4,6)}`:''}</p>`);
  navigator.storage?.persisted?.().then(p=>{const e=$('#pinfo');if(e&&p)e.insertAdjacentText('beforeend',' · אחסון קבוע פעיל')});
@@ -873,9 +884,12 @@ function prefs(){const dark=isDarkNow(),pin=!!pinGet(),nBad=new Set(findings().f
  $('#pImp').onclick=()=>{close();settings();$('#file').click()};
  $('#pXl').onclick=()=>{$('#modal').innerHTML=`<div class="asheet" role="dialog" aria-modal="true" aria-label="ייצוא"><div class="agroup"><button id="eX">ייצוא קובץ אקסל</button><button id="eP">שמירת סיכום PDF</button></div><div class="agroup"><button id="eN">ביטול</button></div></div>`;
   $('.asheet').onclick=e=>{if(e.target.classList.contains('asheet'))prefs()};$('#eN').onclick=prefs;$('#eX').onclick=()=>{close();exportXlsx()};$('#eP').onclick=()=>{close();exportPdf()}};
- $('#pData').onclick=()=>{close();settings()};
+ $('#pSnap').onclick=snapScreen;$('#pData').onclick=()=>{close();settings()};
  if($('#pDocs'))$('#pDocs').onclick=()=>go('docs');
- $('#pRst').onclick=()=>iosAlert('למחוק את כל הנתונים?','כל המתנות וההוצאות יימחקו ממכשיר זה. מומלץ לשמור גיבוי קודם. אפשר לבטל מיד אחרי המחיקה.','מחיקה',()=>{const before=JSON.stringify(S),{theme}=S;S=safeState({gifts:[],exp:[],theme});save();close();render();undoToast(before)})}
+ $('#pRst').onclick=()=>iosAlert('למחוק את כל הנתונים?','כל המתנות וההוצאות יימחקו ממכשיר זה. מומלץ לשמור גיבוי קודם. אפשר לבטל מיד אחרי המחיקה.','מחיקה',()=>{const before=JSON.stringify(S),{theme}=S;S=safeState({gifts:[],exp:[],theme});localStorage.removeItem(SN);save();close();render();undoToast(before)})}
+function snapScreen(){const l=snaps(),f=t=>new Date(t).toLocaleString('he-IL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ navSheet('גיבויים אוטומטיים',(l.length?`<div class="ig">${l.map((x,i)=>`<button class="ir" data-si="${i}"><span class="t">${f(x.t)}</span><span class="v">${x.g} מתנות</span>${CHEV}</button>`).join('')}</div>`:'<div class="ig"><p class="igf c" style="margin:0;padding:18px">עדיין אין גיבויים. הם נוצרים לבד אחרי שינוי בנתונים.</p></div>')+`<p class="igf">המכשיר שומר עד 5 גיבויים אוטומטיים, בערך כל 6 שעות כשיש שינוי. הם נשארים רק במכשיר הזה, ולכן לא מחליפים קובץ גיבוי: אם המכשיר הולך לאיבוד, הם הולכים איתו.</p>`,['הגדרות',prefs]);
+ document.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{const x=l[+b.dataset.si];iosAlert('לשחזר את הגיבוי הזה?',`מתנות והוצאות יוחלפו בגרסה מ־${f(x.t)} (${x.g} מתנות, ${x.e} הוצאות). המצב הנוכחי יישמר גם הוא כגיבוי.`,'שחזור',()=>{try{const before=JSON.stringify(S);snapNow(true);S=safeState(JSON.parse(x.j));save();applyTheme();close();render();undoToast(before)}catch(e){}})})}
 function manageGroups(){const gs=groups().sort((a,b)=>b.total-a.total);
  navSheet('ניהול קבוצות',`<div class="ig">${gs.map((g,i)=>`<button class="ir" data-gi="${i}"><span class="gdot" style="background:${color(g.name)}"></span><span class="t">${esc(g.name)}</span><span class="v">${g.list.length}</span>${CHEV}</button>`).join('')||'<p class="igf c">אין עדיין קבוצות.</p>'}</div><p class="igf">לשינוי שם, צבע או איחוד עם קבוצה אחרת. כדי שקבוצה תישאר בצד הנכון, השאירו בשמה את המילה כלה או חתן.</p>`,['הגדרות',prefs]);
  document.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>editGroup(gs[+b.dataset.gi].name))}
@@ -889,12 +903,13 @@ function editGroup(name){const cur=color(name),others=groups().map(g=>g.name).fi
  $('#gSave').onclick=()=>{const to=$('#gn').value.trim().slice(0,40)||name;if(to!==name&&others.includes(to)){$('#gn').value=name;return iosAlert('השם כבר קיים','כדי לאחד שתי קבוצות, השתמשו באפשרות "איחוד" למטה.','הבנתי',()=>{})}
   const before=move(to);S.gcol=S.gcol||{};const old=S.gcol[name];delete S.gcol[name];if(pick)S.gcol[to]=pick;else if(old&&to!==name&&!pick)S.gcol[to]=old;save();render();manageGroups();undoToast(before)};
  if($('#gMerge'))$('#gMerge').onclick=()=>{const to=$('#gm').value;iosAlert(`לאחד את ${name}?`,`כל האורחים יעברו אל ${to}. אפשר לבטל מיד אחרי האיחוד.`,'איחוד',()=>{const before=move(to);if(S.gcol)delete S.gcol[name];save();render();manageGroups();undoToast(before)})}}
+{const H=document.querySelector('header');let sm=false,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{tk=false;const y=scrollY;if(!sm&&y>48){sm=true;H.classList.add('sm')}else if(sm&&y<16){sm=false;H.classList.remove('sm')}})},{passive:true})}
 $('#ttl').onclick=()=>{const r=matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:0,behavior:r?'auto':'smooth'});try{haptic&&haptic()}catch(e){}};
 if(pinGet())lockScreen('unlock');
 applyTheme();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
-const BUILD='20261215101006';
+const BUILD='20261215101518';
 async function checkVersion(){try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
  if(/^\d{14}$/.test(v)&&v!==BUILD&&!$('#modal').innerHTML&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);await fetch('index.html',{cache:'reload'});location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});checkVersion();
