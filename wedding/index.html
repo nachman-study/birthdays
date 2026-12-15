@@ -208,17 +208,17 @@ function editGift(x,after){const isNew=!x;x=x||{n:'',a:'',m:'מזומן',g:fg||'
   if(isNew)S.gifts.push({id:uid(),...o});else Object.assign(x,o);done()};
  if(!isNew)armDelete($('#del'),()=>{S.gifts=S.gifts.filter(y=>y!==x);done()})}
 
-function expenses(){const E=sum(S.exp),paid=sum(S.exp.filter(x=>x.s==='שולם'));
- $('#main').innerHTML=`<div class="stats"><div class="card"><span class="mut">סה״כ הוצאות</span><b>${nis(E)}</b></div><div class="card"><span class="mut">שולם</span><b>${nis(paid)}</b></div><div class="card"><span class="mut">טרם סומן כשולם</span><b>${nis(E-paid)}</b></div></div>
+function expenses(){const E=sum(S.exp),paid=S.exp.reduce((t,x)=>t+(x.s==='שולם'?+x.a||0:x.s==='מקדמה'?+x.d||0:0),0);
+ $('#main').innerHTML=`<div class="stats"><div class="card"><span class="mut">סה״כ הוצאות</span><b>${nis(E)}</b></div><div class="card"><span class="mut">שולם</span><b>${nis(paid)}</b></div><div class="card"><span class="mut">נשאר לשלם</span><b>${nis(E-paid)}</b></div></div>
  <div class="tools"><button class="btn" id="add">+ ספק / הוצאה</button><button class="btn sec" id="imp">הדבקה / קובץ</button></div>
- <div class="list">${S.exp.map(x=>`<button class="row" data-e="${x.id}"><div class="m"><div>${esc(x.n)}</div><div class="mut">${esc(x.k||'')}</div></div><span class="tag">${x.s==='שולם'?'✓ ':''}${esc(x.s)}</span><span class="a">${nis(x.a)}</span></button>`).join('')||'<p class="row mut">אין עדיין הוצאות. אפשר להוסיף כאן ידנית (אולם, צילום, שמלה, תקליטן...) או להדביק טבלה.</p>'}</div>`;
+ <div class="list">${S.exp.map(x=>`<button class="row" data-e="${x.id}"><div class="m"><div>${esc(x.n)}</div><div class="mut">${esc([x.k,x.note].filter(Boolean).join(' · '))}</div></div><span class="tag">${x.s==='שולם'?'✓ ':''}${esc(x.s)}${x.s==='מקדמה'&&x.d?' '+nis(x.d):''}</span><span class="a">${has$(x)?nis(x.a):'חסר סכום'}</span></button>`).join('')||'<p class="row mut">אין עדיין הוצאות. אפשר להוסיף כאן ידנית (אולם, צילום, שמלה, תקליטן...) או להדביק טבלה.</p>'}</div>`;
  $('#add').onclick=()=>editExp();$('#imp').onclick=settings;
  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editExp(S.exp.find(x=>x.id==b.dataset.e)))}
 function editExp(x){const isNew=!x;x=x||{n:'',a:'',s:'לא שולם'};
- sheet(isNew?'הוצאה חדשה':'עריכת הוצאה',`<form id="f" novalidate><label>ספק / הוצאה</label><input class="in" name="n" value="${esc(x.n)}"><label>קטגוריה</label><input class="in" name="k" list="kl" value="${esc(x.k||'')}"><datalist id="kl">${['אולם וקייטרינג','צילום','מוזיקה','לבוש ואיפור','עיצוב ופרחים','הזמנות','טבעות','אחר'].map(k=>`<option value="${k}">`).join('')}</datalist><label>סכום (₪)</label><input class="in" name="a" type="number" inputmode="decimal" min="0" value="${x.a}"><label>סטטוס תשלום</label><select class="in" name="s">${STATUS.map(s=>`<option ${s===x.s?'selected':''}>${s}</option>`).join('')}</select><p class="mut" id="err" style="color:var(--bad);margin-top:8px"></p><div class="acts"><button class="btn">שמירה</button>${isNew?'':'<button type="button" class="btn del" id="del">מחיקה</button>'}</div></form>`);
+ sheet(isNew?'הוצאה חדשה':'עריכת הוצאה',`<form id="f" novalidate><label>ספק / הוצאה</label><input class="in" name="n" value="${esc(x.n)}"><label>קטגוריה</label><input class="in" name="k" list="kl" value="${esc(x.k||'')}"><datalist id="kl">${['אולם וקייטרינג','צילום','מוזיקה','לבוש ואיפור','עיצוב ופרחים','הזמנות','טבעות','אחר'].map(k=>`<option value="${k}">`).join('')}</datalist><label>סכום (₪)</label><input class="in" name="a" type="number" inputmode="decimal" min="0" value="${x.a??''}"><label>מקדמה ששולמה (₪)</label><input class="in" name="d" type="number" inputmode="decimal" min="0" value="${x.d??''}"><label>סטטוס תשלום</label><select class="in" name="s">${STATUS.map(s=>`<option ${s===x.s?'selected':''}>${s}</option>`).join('')}</select><p class="mut" id="err" style="color:var(--bad);margin-top:8px"></p><div class="acts"><button class="btn">שמירה</button>${isNew?'':'<button type="button" class="btn del" id="del">מחיקה</button>'}</div></form>`);
  const done=()=>{save();close();render()};
- $('#f').onsubmit=e=>{e.preventDefault();const f=e.target.elements,n=clean(f.n.value),a=+f.a.value;if(!n||f.a.value===''||!(a>=0)){$('#err').textContent='צריך למלא שם וסכום תקין.';return}
-  const o={n,a,s:f.s.value,k:clean(f.k.value)};if(isNew)S.exp.push({id:uid(),...o});else Object.assign(x,o);done()};
+ $('#f').onsubmit=e=>{e.preventDefault();const f=e.target.elements,n=clean(f.n.value),a=+f.a.value;if(!n||!(a>=0)){$('#err').textContent='צריך למלא שם, וסכום תקין אם יש.';return}
+  const o={n,a:f.a.value===''?null:a,d:f.d.value===''?null:+f.d.value,s:f.s.value,k:clean(f.k.value)};if(isNew)S.exp.push({id:uid(),...o});else Object.assign(x,o);done()};
  if(!isNew)armDelete($('#del'),()=>{S.exp=S.exp.filter(y=>y!==x);done()})}
 
 /* ---------- import: xlsx (no external library), csv, pasted table ---------- */
@@ -240,9 +240,12 @@ function parseText(t){t=t.replace(/^\uFEFF/,'');const first=t.split('\n')[0],d=f
 const num=v=>{const s=String(v).replace(/[₪,\s\u200e\u200f]|ש"ח|ש״ח/g,'');return s===''?NaN:Number(s)};
 function extract(sheets){let gifts=null,exp=null;
  for(const rows of sheets){for(let h=0;h<Math.min(rows.length,15);h++){const H=(rows[h]||[]).map(clean),find=(re,not)=>H.findIndex(x=>re.test(x)&&!(not&&not.test(x)));
-  const v=find(/ספק|הוצאה|נותן שירות/),n=find(/שם|אורח/,/ספק/),a=find(/סכום|מתנה|מחיר|עלות|לתשלום/,/סכום של|איך|סוג|אמצעי/),body=rows.slice(h+1);
-  const ok=r=>{const i=v>=0?v:n,raw=clean(r[a]??'');return clean(r[i])&&!/^(סה"כ|סה״כ|סהכ|סכום כולל|סך הכל|סך הכול|total)/i.test(clean(r[i]))&&((raw===''&&v<0)||num(raw)>=0)};
-  if(v>=0&&a>=0){const s=find(/סטטוס|שולם|מצב/),k=find(/קטגוריה|סוג/);exp=(exp||[]).concat(body.filter(ok).map(r=>{const st=clean(r[s]);return{id:uid(),n:clean(r[v]),k:clean(r[k]),a:num(r[a]),s:/לא|טרם/.test(st)?'לא שולם':/מקדמה|חלקי/.test(st)?'מקדמה':/שולם|כן|✓/.test(st)?'שולם':'לא שולם'}}));break}
+  const v=find(/ספק|הוצאה|נותן שירות|^למי/),n=find(/שם|אורח/,/ספק/),a=find(/סכום|מתנה|מחיר|עלות|לתשלום/,/סכום של|איך|סוג|אמצעי|מקדמה/),body=rows.slice(h+1);
+  const ok=r=>{const i=v>=0?v:n,raw=clean(r[a]??'');if(v>=0)return clean(r[i])&&!/^(סה"כ|סה״כ|סהכ|סכום כולל|סך הכל|סך הכול|total)/i.test(clean(r[i]));return clean(r[i])&&!/^(סה"כ|סה״כ|סהכ|סכום כולל|סך הכל|סך הכול|total)/i.test(clean(r[i]))&&((raw===''&&v<0)||num(raw)>=0)};
+  if(v>=0&&a>=0){const s=find(/סטטוס|מצב|^שולם/),k=find(/קטגוריה|סוג/),dp=find(/מקדמה/);
+   exp=(exp||[]).concat(body.filter(ok).map(r=>{const st=clean(r[s]),dv=clean(r[dp]),raw=clean(r[a]),lead=raw.match(/^[\d,.]+/),amt=num(lead?lead[0]:raw),dn=num(dv);
+    const status=/לא|טרם/.test(st)?'לא שולם':/שולם|כן|✓/.test(st)||/^שולם/.test(dv)?'שולם':/מקדמה|חלקי/.test(st)||dn>0?'מקדמה':'לא שולם';
+    return{id:uid(),n:clean(r[v]),k:clean(r[k]),a:amt>=0?amt:null,d:dn>0?dn:null,s:status,note:lead?clean(raw.slice(lead[0].length)):(amt>=0?'':raw)}}));break}
   if(n>=0&&a>=0){const m=find(/איך|אמצעי|תשלום|שילם/),g=find(/קטגוריה|קבוצה|משפחה|צד/),note=find(/הער/),c=find(/כמות|מגיעים|נפשות/);
    const l=body.filter(ok).map(r=>({id:uid(),n:clean(r[n]),a:clean(r[a])===''?null:num(r[a]),c:c>=0&&clean(r[c])!==''&&num(r[c])>=0?num(r[c]):null,m:clean(r[m])||'לא צוין',g:clean(r[g])||'אחר',note:clean(r[note])}));if(l.length)gifts=(gifts||[]).concat(l);break}}}
  return {gifts:gifts&&gifts.length?gifts:null,exp:exp&&exp.length?exp:null}}
@@ -263,7 +266,7 @@ function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  $('#rd').onclick=()=>preview(extract([parseText($('#paste').value)]));
  const copy=async(btn,rows)=>{const t=rows.map(r=>r.map(q1).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);btn.textContent='הועתק ✓'}catch(e){$('#paste').value=t;$('#paste').select();btn.textContent='סומן בתיבה למעלה'}};
  $('#cg').onclick=e=>copy(e.target,[['שם האורח','סכום','איך שילם','קטגוריה','הערות','כמות מגיעים'],...S.gifts.map(x=>[x.n,x.a,x.m,x.g,x.note,x.c])]);
- $('#ce').onclick=e=>copy(e.target,[['ספק','קטגוריה','סכום','סטטוס'],...S.exp.map(x=>[x.n,x.k,x.a,x.s])]);
+ $('#ce').onclick=e=>copy(e.target,[['ספק','קטגוריה','סכום','מקדמה','סטטוס'],...S.exp.map(x=>[x.n,x.k,x.a,x.d,x.s])]);
  armDelete($('#rs'),()=>{const {theme}=S;S={...seed(),theme};idb('readwrite',s=>s.clear()).catch(()=>{});save();close();render()});
  $('#rs').addEventListener('click',()=>{if($('#rs'))$('#rs').textContent='לחיצה נוספת תמחק הכול מהמכשיר'})}
 
