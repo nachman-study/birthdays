@@ -151,7 +151,7 @@ nav button{height:52px;min-height:52px;border-radius:9999px;max-width:none;color
 nav button.on{background:rgba(120,120,128,.20);color:var(--acc)}
 nav button:active{transform:scale(.96)}
 :root{--navbg:#e6e6ea}:root[data-theme=dark]{--navbg:#38383d}
-body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 
 .donutcard{overflow:hidden}
@@ -180,6 +180,13 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .glist .m{flex:1;min-width:0;display:block}.glist .nm{display:block;font-size:16px;font-weight:600}.glist small{display:block;font-size:12.5px;color:#8e8e93}.glist small.av{color:var(--acc)}
 .glist .end{text-align:end}.glist .end b{display:block;font-size:16px}
 .chg{display:flex;gap:10px;align-items:flex-start;padding:8px 0;margin:0;border-top:.5px solid var(--sep)}.chg input{width:20px;height:20px;flex:none;accent-color:var(--acc)}.chg b{display:block;font-size:15px;color:var(--ink)}.chg small{display:block;font-size:13px;color:#8e8e93}
+
+.donutcard .hero text.amt{direction:ltr;unicode-bidi:bidi-override}
+@media(max-width:779px){
+nav{align-items:center;padding:4px}
+nav button{-webkit-appearance:none;appearance:none;height:48px;min-height:48px;padding:0 6px;gap:1px;line-height:1.2;overflow:hidden}
+nav svg{width:23px;height:23px;flex:none;background:none}
+}
 </style>
 <div class="wrap">
 <header><div class="hrow"><h1>מתנות החתונה</h1><div class="acts-top"><button class="ib" id="addB" aria-label="הוספה מהירה"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg></button><button class="ib" id="setB" aria-label="ייבוא אקסל, גיבוי ומסמכים"><svg viewBox="0 0 24 24"><path d="M12 14.500V3M8.500 6.500L12 3l3.500 3.500M8.500 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.500"/></svg></button><button class="ib" id="themeB" aria-label="בהיר / כהה"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button></div></div><p>הסיכום שלנו</p></header>
@@ -192,7 +199,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 <script>
 const KEY='wedding-gifts-v1', $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nis=n=>'⁦'+(n<0?'-':'')+Math.abs(Math.round(n)).toLocaleString('he-IL')+' ₪⁩';
+const nis=n=>'⁦‭'+(n<0?'-':'')+Math.abs(Math.round(n)).toLocaleString('he-IL')+' ₪‬⁩';
 const pct=(a,b)=>b?(a/b*100).toLocaleString('he-IL',{maximumFractionDigits:1})+'%':'0%';
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
 const sum=a=>a.reduce((t,x)=>t+(+x.a||0),0);
@@ -309,10 +316,10 @@ function dash(){
  let pa=-Math.PI/2;const pcur=pay.find(s=>s.n===paySel);
  const parcs=pay.map(s=>{const w=s.v/G*Math.PI*2,x=`<path data-p="${esc(s.n)}" class="${pcur&&pcur!==s?'dim':''}" fill="${s.c}" d="${sector(pa,pa+Math.min(w,Math.PI*2-.0001),94,68,pay.length>1?4:0,6)}"/>`;pa+=w;return x}).join('');
  $('#main').innerHTML=warn()+`<div class="card herocard"><div><span class="lbl">סך המתנות שנכנסו</span><b>${nis(G)}</b><span class="lbl">${L.length} מתנות • ${n} אורחים</span>${F.side?`<span class="share"><i><u style="width:${all?G/all*100:0}%"></u></i>${pct(G,all)} מכלל מתנות החתונה</span>`:''}</div><span class="pill">ממוצע ${nis(n?G/n:0)} לאורח</span></div>
- <div class="card donutcard"><div class="car" id="car"><section class="slide"><h2>חלוקה לפי קבוצות</h2><svg class="hero" viewBox="0 0 200 200" role="img" aria-label="חלוקה לפי קבוצות">${arcs}<text x="100" y="${cur?86:84}" font-size="13" class="sm">${cur?esc(cur.n):'סה״כ'}</text><text x="100" y="109" font-size="${G>=1e6?18:21}" font-weight="700">${nis(cur?cur.v:G)}</text><text x="100" y="128" font-size="12" class="sm">${cur?pct(cur.v,G):gs.length+' קבוצות'}</text></svg>
+ <div class="card donutcard"><div class="car" id="car"><section class="slide"><h2>חלוקה לפי קבוצות</h2><svg class="hero" viewBox="0 0 200 200" role="img" aria-label="חלוקה לפי קבוצות">${arcs}<text x="100" y="${cur?86:84}" font-size="13" class="sm">${cur?esc(cur.n):'סה״כ'}</text><text class="amt" x="100" y="109" font-size="${G>=1e6?18:21}" font-weight="700">${nis(cur?cur.v:G)}</text><text x="100" y="128" font-size="12" class="sm">${cur?pct(cur.v,G):gs.length+' קבוצות'}</text></svg>
  <div class="leg">${rows.map(s=>`<button data-go="${esc(s.go)}"><i class="dot" style="background:${s.c}"></i><span class="n">${esc(s.n)}</span><span class="p">${pct(s.v,G)}</span><span class="v">${nis(s.v)}</span>${CHEV}</button>`).join('')}</div>
  ${gs.length>5?`<button class="allbtn" id="allG">${allGroups?'הצג פחות ⌃':'הצג הכל ⌄'}</button>`:''}</section>
- <section class="slide"><h2>אמצעי תשלום</h2><svg class="hero" viewBox="0 0 200 200" role="img" aria-label="חלוקה לפי אמצעי תשלום">${parcs}<text x="100" y="${pcur?86:84}" font-size="13" class="sm">${pcur?esc(pcur.n):'סה״כ'}</text><text x="100" y="109" font-size="${G>=1e6?18:21}" font-weight="700">${nis(pcur?pcur.v:G)}</text><text x="100" y="128" font-size="12" class="sm">${pcur?pct(pcur.v,G):L.length+' מתנות'}</text></svg>
+ <section class="slide"><h2>אמצעי תשלום</h2><svg class="hero" viewBox="0 0 200 200" role="img" aria-label="חלוקה לפי אמצעי תשלום">${parcs}<text x="100" y="${pcur?86:84}" font-size="13" class="sm">${pcur?esc(pcur.n):'סה״כ'}</text><text class="amt" x="100" y="109" font-size="${G>=1e6?18:21}" font-weight="700">${nis(pcur?pcur.v:G)}</text><text x="100" y="128" font-size="12" class="sm">${pcur?pct(pcur.v,G):L.length+' מתנות'}</text></svg>
  <div class="leg">${pay.map(s=>`<button data-pay="${esc(s.n)}"><i class="dot" style="background:${s.c}"></i><span class="n">${esc(s.n)}<small>${s.k===1?'מתנה אחת':s.k+' מתנות'}</small></span><span class="p">${pct(s.v,G)}</span><span class="v">${nis(s.v)}</span>${CHEV}</button>`).join('')}</div></section></div>
  <div class="dots"><button data-dot="0" aria-label="חלוקה לפי קבוצות"></button><button data-dot="1" aria-label="חלוקה לפי אמצעי תשלום"></button></div></div>
  <div class="group">
@@ -478,7 +485,7 @@ function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  sheet('הגדרות ונתונים',`<button class="row list" id="dc" style="margin-bottom:14px"><span class="m">מסמכים</span><span class="chev">❮</span></button><h2>עדכון נתונים</h2><label class="drop" id="drop"><b>בחירת קובץ</b>או גרירה לכאן · Excel (xlsx) / CSV<input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt,.json"></label>
  <label>או הדבקת טבלה (כולל שורת כותרות)</label><textarea class="in" id="paste" rows="4" placeholder="ספק&#9;סכום&#9;סטטוס"></textarea><div class="acts"><button class="btn sec" id="rd">קריאת הטבלה</button></div><div id="msg" class="mut" style="margin-top:8px"></div>
  <h2 style="margin-top:20px">ייצוא</h2><div class="acts" style="margin-top:0"><button class="btn" id="xl">הורדת אקסל מעודכן</button></div>
- <p class="mut" style="margin-top:8px">גרסה 0331-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
+ <p class="mut" style="margin-top:8px">גרסה 0336-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
  <div class="acts"><button class="btn del" id="rs">מחיקת כל הנתונים</button></div>
  <p class="mut" style="margin-top:12px">${saved?'השינויים נשמרים בדפדפן הזה בלבד, ולא מסתנכרנים בין מכשירים.':'הדפדפן לא מאפשר שמירה כרגע, ושינויים יאבדו בסגירה.'}</p>`);
  const load=async f=>{if(!f)return;if(/\.json$/i.test(f.name))return restore(f);$('#msg').textContent='קורא את הקובץ...';try{const buf=await f.arrayBuffer();let sheets;
@@ -545,7 +552,7 @@ $('#themeB').onclick=()=>{S.theme=document.documentElement.dataset.theme==='dark
 applyTheme();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
-const BUILD='20261215033158';
+const BUILD='20261215033605';
 async function checkVersion(){try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
  if(/^\d{14}$/.test(v)&&v!==BUILD&&!$('#modal').innerHTML&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);await fetch('index.html',{cache:'reload'});location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});checkVersion();
