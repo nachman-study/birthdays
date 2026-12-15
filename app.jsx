@@ -106,6 +106,7 @@ function sendGreeting(p) {
   const text = `מזל טוב ${p.firstName}! 🎉 יום הולדת ${i.days === 0 ? i.nextAge : i.age} שמח! שתהיה לך שנה מדהימה, מלאה בשמחה, בריאות והצלחה. אוהבים אותך ❤️`;
   let num = String(p.phone || "").replace(/[^\d+]/g, "").replace(/^\+/, "");
   if (num.startsWith("00")) num = num.slice(2); else if (num.startsWith("0")) num = "972" + num.slice(1);
+  if (i.days === 0 && p.id) { const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; try { sb.from("birthdays").update({ greeted_on: iso }).eq("id", p.id).then(() => {}, () => {}); } catch (e) {} }
   window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`, "_blank");
 }
 const shortDate = (d) => `${d.getDate()} ב${MONTHS[d.getMonth()]}`;
