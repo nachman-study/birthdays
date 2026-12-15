@@ -285,6 +285,9 @@ html.veil :is(.wrap,nav,#modal){filter:blur(22px)}
 .phone u{display:block;height:14px;border-radius:4px}.phone.light{background:#f2f2f7}.phone.light u{background:#fff}.phone.dark{background:#000}.phone.dark u{background:#2c2c2e}
 .phone.auto{background:linear-gradient(135deg,#f2f2f7 50%,#000 50%)}.phone.auto u{background:#8e8e93}
 .radio{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(120,120,128,.5)}.radio.on{border:7px solid var(--acc);background:#fff}
+
+#toast{position:fixed;z-index:60;inset-inline:21px;bottom:calc(max(21px,env(safe-area-inset-bottom)) + 74px);max-width:430px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 18px;min-height:48px;border-radius:9999px;background:rgba(60,60,64,.88);color:#fff;font-size:15px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 24px rgba(0,0,0,.3);animation:aup .3s cubic-bezier(.3,1,.4,1)}
+#toast button{min-height:40px;padding:0 16px;border-radius:9999px;background:rgba(255,255,255,.16);color:#6cb6ff;font-weight:700;font-size:15px}
 </style>
 <div class="wrap">
 <header><div class="hrow"><h1>מתנות החתונה</h1><div class="acts-top"><button class="ib" id="addB" aria-label="הוספה מהירה"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg></button><button class="ib" id="setB" aria-label="ייבוא אקסל, גיבוי ומסמכים"><svg viewBox="0 0 24 24"><path d="M12 14.500V3M8.500 6.500L12 3l3.500 3.500M8.500 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.500"/></svg></button><button class="ib" id="gearB" aria-label="הגדרות"><svg viewBox="0 0 24 24"><path d="M10.03 4.66L10.61 2.10L13.39 2.10L13.97 4.66L15.80 5.42L18.02 4.01L19.99 5.98L18.58 8.20L19.34 10.03L21.90 10.61L21.90 13.39L19.34 13.97L18.58 15.80L19.99 18.02L18.02 19.99L15.80 18.58L13.97 19.34L13.39 21.90L10.61 21.90L10.03 19.34L8.20 18.58L5.98 19.99L4.01 18.02L5.42 15.80L4.66 13.97L2.10 13.39L2.10 10.61L4.66 10.03L5.42 8.20L4.01 5.98L5.98 4.01L8.20 5.42Z"/><circle cx="12" cy="12" r="3.3"/></svg></button></div></div><p>הסיכום שלנו</p></header>
@@ -486,6 +489,11 @@ function guests(){const base=view('g'),names=groups().map(g=>g.name).filter(n=>b
 
 /* two-tap delete: confirm() is blocked in this frame */
 function armDelete(btn,fn){let armed=false;btn.onclick=()=>{if(armed)return fn();armed=true;btn.textContent='לחיצה נוספת למחיקה'}}
+let toastT;
+function undoToast(before){document.querySelector('#toast')?.remove();clearTimeout(toastT);
+ const t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.innerHTML='<span>השינוי נשמר</span><button type="button">בטל</button>';document.body.appendChild(t);
+ t.querySelector('button').onclick=()=>{S=safeState(JSON.parse(before));save();t.remove();render();haptic()};
+ toastT=setTimeout(()=>t.remove(),5000)}
 function editGift(x,after){const isNew=!x;x=x||{n:'',a:'',m:'מזומן',g:F.g||'',note:''};
  const ms=[...new Set(['מזומן','צ\'ק','ביט','העברה בנקאית','מתנה באשראי',...S.gifts.map(y=>y.m)].filter(Boolean))];
  sheet(isNew?'מתנה חדשה':'עריכה',`<form id="f" novalidate><label>שם האורח</label><input class="in" name="n" value="${esc(x.n)}">
@@ -497,12 +505,15 @@ function editGift(x,after){const isNew=!x;x=x||{n:'',a:'',m:'מזומן',g:F.g||
  <div class="swrow"><span id="retl">החזרנו מתנה</span><input type="checkbox" class="sw" name="ret" role="switch" aria-labelledby="retl" ${x.ret?'checked':''}></div>
  <div id="retbox" ${x.ret?'':'hidden'}><label>כמה הבאנו להם (₪)</label><input class="in" name="retA" type="number" inputmode="decimal" min="0" value="${x.retA??''}"><label>איזה אירוע ומתי (לא חובה)</label><input class="in" name="retE" placeholder="למשל: חתונה, 2027" value="${esc(x.retE||'')}"></div>
  <p class="mut" id="err" style="color:var(--bad);margin-top:8px"></p><div class="acts"><button class="btn">שמירה</button>${isNew?'':'<button type="button" class="btn del" id="del">מחיקה</button>'}</div></form>`);
- const done=()=>{save();close();render();if(after)after()};
+ const before=JSON.stringify(S),done=()=>{save();close();render();if(after)after();if(!isNew)undoToast(before)};
  $('#f').elements.ret.onchange=e=>$('#retbox').hidden=!e.target.checked;
  $('#f').onsubmit=e=>{e.preventDefault();const f=e.target.elements,n=clean(f.n.value),a=+f.a.value;
   if(!n||!(a>=0)){$('#err').textContent='צריך למלא שם, וסכום תקין אם יש.';return}
   const o={n,a:f.a.value===''?null:a,c:f.c.value===''?null:+f.c.value,m:f.m.value,g:clean(f.g.value)||'אחר',note:clean(f.note.value),ret:f.ret.checked,retA:f.ret.checked&&f.retA.value!==''?Math.max(0,+f.retA.value):null,retE:f.ret.checked?clean(f.retE.value):''};
   if(isNew){haptic();S.gifts.push({id:uid(),man:true,...o})}else{if(!x.src)x.src=snap({...x,c:people(x)},'gifts');Object.assign(x,o)}done()};
+ if(!isNew){$('#f').insertAdjacentHTML('beforeend','<button type="button" class="btn sec" id="cpy" style="margin-top:8px;width:100%">העתקה לוואטסאפ</button>');
+  $('#cpy').onclick=async e=>{const n=people(x),line=`${x.n} — ${has$(x)?Math.round(x.a).toLocaleString('he-IL')+' ₪':'ללא סכום'}${n>1?` (${n} אנשים)`:''}`;
+   try{await navigator.clipboard.writeText(line);e.target.textContent='הועתק ✓'}catch(_){const ta=document.createElement('textarea');ta.value=line;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');e.target.textContent='הועתק ✓'}catch(__){e.target.textContent=line}ta.remove()}}}
  if(!isNew)armDelete($('#del'),()=>{forget('gifts',x);S.gifts=S.gifts.filter(y=>y!==x);done()})}
 
 function expenses(){const E=sum(S.exp),paid=S.exp.reduce((t,x)=>t+(x.s==='שולם'?+x.a||0:x.s==='מקדמה'?+x.d||0:0),0);
@@ -513,7 +524,7 @@ function expenses(){const E=sum(S.exp),paid=S.exp.reduce((t,x)=>t+(x.s==='שול
  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editExp(S.exp.find(x=>x.id==b.dataset.e)))}
 function editExp(x){const isNew=!x;x=x||{n:'',a:'',s:'לא שולם'};
  sheet(isNew?'הוצאה חדשה':'עריכת הוצאה',`<form id="f" novalidate><label>ספק / הוצאה</label><input class="in" name="n" value="${esc(x.n)}"><label>קטגוריה</label><input class="in" name="k" list="kl" value="${esc(x.k||'')}"><datalist id="kl">${['אולם וקייטרינג','צילום','מוזיקה','לבוש ואיפור','עיצוב ופרחים','הזמנות','טבעות','אחר'].map(k=>`<option value="${k}">`).join('')}</datalist><label>סכום (₪)</label><input class="in" name="a" type="number" inputmode="decimal" min="0" value="${x.a??''}"><label>מקדמה ששולמה (₪)</label><input class="in" name="d" type="number" inputmode="decimal" min="0" value="${x.d??''}"><label>סטטוס תשלום</label><select class="in" name="s">${STATUS.map(s=>`<option ${s===x.s?'selected':''}>${s}</option>`).join('')}</select><p class="mut" id="err" style="color:var(--bad);margin-top:8px"></p><div class="acts"><button class="btn">שמירה</button>${isNew?'':'<button type="button" class="btn del" id="del">מחיקה</button>'}</div></form>`);
- const done=()=>{save();close();render()};
+ const before=JSON.stringify(S),done=()=>{save();close();render();if(!isNew)undoToast(before)};
  $('#f').onsubmit=e=>{e.preventDefault();const f=e.target.elements,n=clean(f.n.value),a=+f.a.value;if(!n||!(a>=0)){$('#err').textContent='צריך למלא שם, וסכום תקין אם יש.';return}
   const o={n,a:f.a.value===''?null:a,d:f.d.value===''?null:+f.d.value,s:f.s.value,k:clean(f.k.value)};if(isNew)S.exp.push({id:uid(),man:true,...o});else{if(!x.src)x.src=snap(x,'exp');Object.assign(x,{note:x.note},o)}done()};
  if(!isNew)armDelete($('#del'),()=>{forget('exp',x);S.exp=S.exp.filter(y=>y!==x);done()})}
@@ -615,7 +626,7 @@ function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  sheet('גיבוי ונתונים',`<button class="row list" id="dc" style="margin-bottom:14px"><span class="m">מסמכים</span><span class="chev">❮</span></button><h2>עדכון נתונים</h2><label class="drop" id="drop"><b>בחירת קובץ</b>או גרירה לכאן · Excel (xlsx) / CSV<input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt,.json"></label>
  <label>או הדבקת טבלה (כולל שורת כותרות)</label><textarea class="in" id="paste" rows="4" placeholder="ספק&#9;סכום&#9;סטטוס"></textarea><div class="acts"><button class="btn sec" id="rd">קריאת הטבלה</button></div><div id="msg" class="mut" style="margin-top:8px"></div>
  <h2 style="margin-top:20px">ייצוא</h2><div class="acts" style="margin-top:0"><button class="btn" id="xl">הורדת אקסל מעודכן</button></div>
- <p class="mut" style="margin-top:8px">גרסה 0351-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
+ <p class="mut" style="margin-top:8px">גרסה 0938-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
  ${typeof restore==='function'?`<h2 style="margin-top:20px">סנכרון בין אייפון לאייפד</h2><div class="acts" style="margin-top:0"><button class="btn" id="cb">העתקת גיבוי</button></div><textarea class="in" id="pb" rows="3" dir="ltr" placeholder="כאן מדביקים את הגיבוי מהמכשיר השני" style="margin-top:8px"></textarea><div class="acts"><button class="btn sec" id="rb">שחזור מהטקסט</button></div><p class="mut" style="margin-top:6px">מתנות והוצאות בלבד. מסמכים עוברים בקובץ הגיבוי.</p>`:''}
  <div class="acts"><button class="btn del" id="rs">מחיקת כל הנתונים</button></div>
  <p class="mut" style="margin-top:12px">${saved?'השינויים נשמרים בדפדפן הזה בלבד, ולא מסתנכרנים בין מכשירים.':'הדפדפן לא מאפשר שמירה כרגע, ושינויים יאבדו בסגירה.'}</p>`);
@@ -796,7 +807,7 @@ if(pinGet())lockScreen('unlock');
 applyTheme();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
-const BUILD='20261215035130';
+const BUILD='20261215093818';
 async function checkVersion(){try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
  if(/^\d{14}$/.test(v)&&v!==BUILD&&!$('#modal').innerHTML&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);await fetch('index.html',{cache:'reload'});location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});checkVersion();
