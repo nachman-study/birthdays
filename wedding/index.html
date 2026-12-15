@@ -112,6 +112,10 @@ body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 button.row,button.cell,button.g,.btn,.pills button,.leg button,.hist button,label.row,label.drop{transition:transform .14s ease,opacity .14s}
 button.row:active,button.cell:active,button.g:active,.btn:active,.pills button:active,.leg button:active,.hist button:active,label.row:active,label.drop:active{transform:scale(.98);opacity:.75}
 #main.enter{animation:enter .26s ease}@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.kpis,.live{gap:8px}.k{padding:8px 11px}.k b{font-size:21px;line-height:1.25;margin:1px 0 0}.k small{font-size:11px;line-height:1.3}.k .bd{width:18px;height:18px;margin-inline-end:5px}.k .bd svg{width:11px;height:11px}
+.live{grid-template-columns:repeat(6,minmax(0,1fr))}.live .half{grid-column:span 3}.live .third{grid-column:span 2;padding:8px}.live .third b{font-size:17px}.live .third.txt b{font-size:14px;line-height:1.25;min-height:21px;overflow-wrap:anywhere}.live .third span{font-size:11px}.live .third .bd{display:none}
+#b1,#b2{padding:11px 14px}.donut{max-width:158px;margin-bottom:6px}
 </style>
 <div class="wrap">
 <header><div class="hrow"><h1>מתנות החתונה</h1><div class="acts-top"><button class="ib" id="themeB" aria-label="בהיר / כהה"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" style="fill:currentColor"/></svg></button><button class="ib" id="setB" aria-label="הגדרות ונתונים"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div></div><p>הסיכום שלנו</p></header>
@@ -184,18 +188,26 @@ function dash(){
  const sides=['צד החתן','צד הכלה'].map((name,i)=>{const l=view('side').filter(x=>side(x.g)===name);return{name,t:sum(l),p:ppl(l),c:i?'var(--c5)':'var(--c1)'}}),st=sides[0].t+sides[1].t;
  const bins=RANGES.map(r=>view('r').filter(x=>has$(x)&&+x.a>r[1]&&+x.a<=r[2]).length),bt=bins.reduce((a,b)=>a+b,0),bm=Math.max(1,...bins);
  const meal=+S.meal||0,cost=meal*n;
- $('#main').innerHTML=warn()+chips()+`<div class="grid kpis">
+ const mini=(b,l,v,s,cls)=>`<div class="card k ${cls||''}"><span>${badge(b)}${l}</span><b>${v}</b><small>${s}</small></div>`;
+ const top=any?`<div class="grid kpis">
  ${kpi('סך המתנות',nis(G),L.length+' מתנות'+(filtered?' (מסונן)':''),'','gift')}
- ${kpi('הוצאות החתונה',any?nis(E):'—',any?'כלל החתונה':'עדיין לא הוזנו','','out')}
- ${kpi('שורה תחתונה',any?nis(net):'—',any?(net>=0?'רווח נטו':'הפסד נטו')+', כלל החתונה':'יחושב אחרי הזנת הוצאות',any?(net>=0?'good':'bad'):'','net')}
- ${kpi('ממוצע מתנה לאורח',nis(n?G/n:0),n+' אורחים הגיעו','','avg')}</div>
+ ${kpi('הוצאות החתונה',nis(E),'כלל החתונה','','out')}
+ ${kpi('שורה תחתונה',nis(net),(net>=0?'רווח נטו':'הפסד נטו')+', כלל החתונה',net>=0?'good':'bad','net')}
+ ${kpi('ממוצע לאורח',nis(n?G/n:0),n+' אורחים הגיעו','','avg')}</div>`
+ :`<div class="grid live">
+ ${mini('gift','סך המתנות',nis(G),L.length+' מתנות'+(filtered?' (מסונן)':''),'half')}
+ ${mini('avg','ממוצע לאורח',nis(n?G/n:0),n+' אורחים הגיעו','half')}
+ ${mini('avg','למעטפה',nis(avg(L)),paidL(L).length+' מעטפות','third')}
+ ${mini('grp','קבוצה מובילה',topG?esc(topG[0]):'—',topG?nis(topG[1]):'','third txt')}
+ ${mini('out','תשלום נפוץ',topM?esc(topM[0]):'—',topM?topM[1]+' מתנות':'','third txt')}</div>`;
+ $('#main').innerHTML=warn()+chips()+top+`
  <div class="grid two"><div class="card" id="b1"><h2>${badge('grp')}לפי משפחה / קבוצה</h2>${donut(d1,F.g)}</div><div class="card" id="b2"><h2>לפי אמצעי תשלום</h2>${donut(d2,F.m)}</div></div>
  <div class="group">${has?`<div class="cover">${ring(all,E)}<div><h2>כיסוי ההוצאות</h2><b style="color:var(--${net>=0?'good':'bad'})">${nis(Math.abs(net))}</b><span class="mut">${net>=0?'עודף אחרי כל ההוצאות':'נשאר לכסות'}</span></div></div>`:''}
  <button class="cell" id="goExp">${ic('var(--acc)','M12 5v14M5 12h14')}<span class="t">${has?'הוצאות וספקים':'הזנת הוצאות וספקים'}</span><span class="chev">❮</span></button></div>
- <div class="group">
+ ${any?` <div class="group">
  <div class="cell">${ic('var(--c3)','M8 4h8v5a4 4 0 0 1-8 0zM12 13v4M8 20h8M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4')}<span class="t">הקבוצה המובילה<small>${topG?esc(topG[0]):'—'}</small></span><span class="v">${topG?nis(topG[1]):'—'}</span></div>
  <div class="cell">${ic('var(--c2)','M3 7h18v10H3zM12 10a2 2 0 1 0 0 4a2 2 0 0 0 0-4')}<span class="t">אמצעי התשלום הנפוץ<small>${topM?topM[1]+' מתוך '+L.length+' מתנות':''}</small></span><span class="v">${topM?esc(topM[0]):'—'}</span></div>
- <div class="cell">${ic('var(--c4)','M3 6h18v12H3zM3 7l9 6l9-6')}<span class="t">ממוצע למעטפה<small>${paidL(L).length} מעטפות</small></span><span class="v">${nis(avg(L))}</span></div></div>
+ <div class="cell">${ic('var(--c4)','M3 6h18v12H3zM3 7l9 6l9-6')}<span class="t">ממוצע למעטפה<small>${paidL(L).length} מעטפות</small></span><span class="v">${nis(avg(L))}</span></div></div>`:''}
  <div class="card" style="margin-top:10px"><h2>חתן מול כלה</h2><div class="vs">${sides.map(s=>`<i style="width:${st?s.t/st*100:50}%;background:${s.c}"></i>`).join('')}</div><div class="cols">${sides.map(s=>`<div><span class="mut"><i class="dot" style="background:${s.c};display:inline-block"></i> ${s.name} · ${pct(s.t,st)}</span><b>${nis(s.t)}</b><span class="mut">${s.p} אורחים · ממוצע לאדם ${nis(s.p?s.t/s.p:0)}</span></div>`).join('')}</div><p class="mut" style="margin-top:8px">קבוצות בלי צד ("אחר") לא נכללות בהשוואה.</p></div>
  <div class="grid two"><div class="card"><h2>מנה מול מתנה</h2><label for="meal">עלות מנה ממוצעת לאורח (₪)</label><input class="in" id="meal" type="number" inputmode="decimal" min="0" value="${meal||''}" placeholder="למשל 350">
  <label for="def">כמה אנשים לחשב כשלא צוין בקובץ?</label><select class="in" id="def"><option value="1">1</option><option value="2">2</option></select>
