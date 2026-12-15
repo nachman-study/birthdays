@@ -8,6 +8,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="החתונה">
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--sub:#f2f2f7;--ink:#000;--mut:#6c6c70;--line:rgba(60,60,67,.14);--fill:#e9e9ee;--thumb:#fff;--acc:#007aff;--bar:rgba(249,249,249,.72);--bad:#ff2d55;--good:#248a3d;
@@ -143,7 +147,7 @@ nav{-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px)
 .allbtn{display:block;width:100%;min-height:44px;color:var(--acc);font-size:15px;border-top:.5px solid var(--sep)}
 
 /* floating glass tab bar */
-@media(max-width:779px){
+@media all{
 nav{inset-inline:16px;bottom:max(12px,calc(env(safe-area-inset-bottom) - 10px));max-width:480px;margin:0 auto;padding:5px;gap:2px;border-radius:9999px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.10);-webkit-backdrop-filter:blur(28px) saturate(200%);backdrop-filter:blur(28px) saturate(200%)}
 :root:not([data-theme=dark]) nav{border-color:rgba(0,0,0,.07)}
 :root[data-theme=dark] nav{background:rgba(28,28,30,.65);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.55)}
@@ -182,14 +186,14 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .chg{display:flex;gap:10px;align-items:flex-start;padding:8px 0;margin:0;border-top:.5px solid var(--sep)}.chg input{width:20px;height:20px;flex:none;accent-color:var(--acc)}.chg b{display:block;font-size:15px;color:var(--ink)}.chg small{display:block;font-size:13px;color:#8e8e93}
 
 .donutcard .hero text.amt{direction:ltr;unicode-bidi:bidi-override}
-@media(max-width:779px){
+@media all{
 nav{align-items:center;padding:4px}
 nav button{-webkit-appearance:none;appearance:none;height:48px;min-height:48px;padding:0 6px;gap:1px;line-height:1.2;overflow:hidden}
 nav svg{width:23px;height:23px;flex:none;background:none}
 }
 
 /* tab bar modelled on the iOS 26 system bar */
-@media(max-width:779px){
+@media all{
 nav,:root[data-theme] nav,:root:not([data-theme=dark]) nav{inset-inline:21px;bottom:max(21px,calc(env(safe-area-inset-bottom) - 12px));max-width:430px;height:62px;padding:4px;gap:0;border-radius:9999px;-webkit-backdrop-filter:blur(10px) saturate(190%) brightness(1.04);backdrop-filter:blur(10px) saturate(190%) brightness(1.04);border:.5px solid rgba(255,255,255,.55);background:rgba(250,250,252,.55);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.5),0 8px 28px rgba(0,0,0,.16)}
 :root[data-theme=dark] nav{border-color:rgba(255,255,255,.14);background:rgba(36,36,38,.52);box-shadow:inset 0 1px 1px rgba(255,255,255,.26),inset 0 -1px 1px rgba(255,255,255,.14),inset 0 0 14px rgba(255,255,255,.05),0 8px 28px rgba(0,0,0,.45)}
 nav::before{content:'';position:absolute;top:4px;bottom:4px;right:4px;width:calc((100% - 8px)/4);border-radius:9999px;background:rgba(0,0,0,.075);transform:translateX(calc(var(--i,0) * -100%));transition:transform .42s cubic-bezier(.3,1.25,.4,1)}
@@ -221,6 +225,23 @@ nav svg{width:28px;height:28px}
 .look{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:start;margin:8px 0 0}
 .look b{display:block;font-size:17px;margin:0}.look small{display:block;font-size:12px;color:#8e8e93}.look .amt{font-size:22px;font-weight:700;text-align:end}.look .nums{grid-column:1/-1;font-size:14px;margin-top:4px}.look .nums strong{color:var(--acc)}.look .hint{grid-column:1/-1}
 .audit i{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:4px;border-radius:99px;background:#ff453a;color:#fff;font-style:normal;font-size:12px}
+
+.swrow{display:flex;align-items:center;justify-content:space-between;margin:14px 0 4px;min-height:44px;padding:6px 14px;border-radius:12px;background:var(--card);border:.5px solid var(--sep);font-size:16px}
+.lockrow{margin-top:0}
+input.sw{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:51px;height:31px;margin:0;border-radius:99px;background:rgba(120,120,128,.32);transition:background .2s;cursor:pointer}
+input.sw::before{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .2s}
+input.sw:checked{background:#34c759}input.sw:checked::before{transform:translateX(20px)}
+.back2{display:block;grid-column:1/-1;font-size:12px;font-weight:600;color:var(--good)}
+html.locked,html.locked body{overflow:hidden}html.locked :is(.wrap,nav,#modal){visibility:hidden}
+#lock{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+#lock p{margin:0;font-size:19px}#le{min-height:22px;font-size:14px!important;color:var(--bad)}
+.pdots{display:flex;gap:22px}.pdots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--ink)}.pdots i.on{background:var(--ink)}
+.pdots.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 24px}.pad button{width:76px;height:76px;border-radius:50%;background:rgba(120,120,128,.2);font-size:32px;font-weight:400;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pad button:active{background:rgba(120,120,128,.45)}.pad button.del{background:none;font-size:24px}
+.lnk{color:var(--acc);font-size:15px;min-height:44px}
+@media(max-height:640px){.pad{grid-template-columns:repeat(3,64px);gap:8px 20px}.pad button{width:64px;height:64px;font-size:26px}}
+@media(min-width:780px){nav,:root[data-theme] nav{top:auto;margin:0 auto}body{padding-top:0;padding-bottom:110px}.wrap{padding-top:calc(16px + env(safe-area-inset-top))}}
 </style>
 <div class="wrap">
 <header><div class="hrow"><h1>מתנות החתונה</h1><div class="acts-top"><button class="ib" id="addB" aria-label="הוספה מהירה"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg></button><button class="ib" id="setB" aria-label="ייבוא אקסל, גיבוי ומסמכים"><svg viewBox="0 0 24 24"><path d="M12 14.500V3M8.500 6.500L12 3l3.500 3.500M8.500 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.500"/></svg></button><button class="ib" id="themeB" aria-label="בהיר / כהה"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button></div></div><p>הסיכום שלנו</p></header>
@@ -256,7 +277,8 @@ const paidL=l=>l.filter(has$);
 const avg=l=>{const p=paidL(l);return p.length?sum(p)/p.length:0};
 const match=(x,skip)=>(skip==='side'||!F.side||side(x.g)===F.side)&&(skip==='g'||!F.g||x.g===F.g)&&(skip==='m'||!F.m||method(x.m)===F.m)&&(skip==='r'||F.r<0||(has$(x)&&+x.a>RANGES[F.r][1]&&+x.a<=RANGES[F.r][2]))&&(!F.miss||missing(x));
 const view=skip=>S.gifts.filter(x=>match(x,skip));
-function applyTheme(){const r=document.documentElement;r.dataset.theme=S.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}
+function applyTheme(){const r=document.documentElement;r.dataset.theme=S.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+ let m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=r.dataset.theme==='dark'?'#000000':'#f2f2f7'}
 
 function groups(){const m=new Map;S.gifts.forEach(x=>{const k=x.g||'ללא קבוצה';if(!m.has(k))m.set(k,[]);m.get(k).push(x)});
  return [...m].map(([name,list])=>({name,list,total:sum(list)})).sort((a,b)=>b.total-a.total)}
@@ -387,7 +409,7 @@ function groupCards(){const L=view('g'),G=sum(L),gs=groups().map(g=>({...g,list:
 function bindGroups(){document.querySelectorAll('.g').forEach(b=>b.onclick=()=>openGroup(b.dataset.g))}
 function sheet(title,html){$('#modal').innerHTML=`<div class="sheet"><div role="dialog" aria-modal="true"><div class="sh"><h2 style="margin:0">${title}</h2><button class="ib" id="x" aria-label="סגירה">✕</button></div>${html}</div></div>`;document.body.style.overflow='hidden';$('#x').onclick=close;$('.sheet').onclick=e=>{if(e.target.className==='sheet')close()}}
 function close(){$('#modal').innerHTML='';document.body.style.overflow=''}
-const giftRow=(x,showG)=>{const meal=+S.meal||0,gap=(+x.a||0)-meal*people(x);return `<button class="row" data-id="${x.id}"><div class="m"><div>${esc(x.n)}</div><div class="mut">${esc([showG?x.g:null,method(x.m),people(x)+' אנשים',/^\d+$/.test(x.note)?null:x.note].filter(Boolean).join(' · '))}</div></div><div style="text-align:end"><span class="a">${has$(x)?nis(x.a):'חסר סכום'}</span>${meal&&has$(x)?`<div style="font-size:12px;color:var(--${gap>=0?'good':'bad'})">${gap>=0?'+':''}${nis(gap)}</div>`:''}</div></button>`};
+const giftRow=(x,showG)=>{const meal=+S.meal||0,gap=(+x.a||0)-meal*people(x);return `<button class="row" data-id="${x.id}"><div class="m"><div>${esc(x.n)}</div><div class="mut">${esc([showG?x.g:null,method(x.m),people(x)+' אנשים',/^\d+$/.test(x.note)?null:x.note].filter(Boolean).join(' · '))}</div>${x.ret?`<div class="back2">✓ החזרנו${x.retA!=null?' '+nis(x.retA):''}</div>`:''}</div><div style="text-align:end"><span class="a">${has$(x)?nis(x.a):'חסר סכום'}</span>${meal&&has$(x)?`<div style="font-size:12px;color:var(--${gap>=0?'good':'bad'})">${gap>=0?'+':''}${nis(gap)}</div>`:''}</div></button>`};
 const bindRows=(el,after)=>el.querySelectorAll('.row[data-id]').forEach(b=>b.onclick=()=>editGift(S.gifts.find(x=>x.id==b.dataset.id),after));
 function openGroup(name){const g=groups().find(g=>g.name===name);if(!g){close();return}
  const n=ppl(g.list);
@@ -417,11 +439,14 @@ function editGift(x,after){const isNew=!x;x=x||{n:'',a:'',m:'מזומן',g:F.g||
  <label>אמצעי תשלום</label><select class="in" name="m">${ms.map(m=>`<option ${m===x.m?'selected':''}>${esc(m)}</option>`).join('')}</select>
  <label>קבוצה</label><input class="in" name="g" list="gl" value="${esc(x.g)}"><datalist id="gl">${[...new Set([...ORDER,...S.gifts.map(y=>y.g)])].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
  <label>הערות</label><input class="in" name="note" value="${esc(x.note)}">
+ <div class="swrow"><span id="retl">החזרנו מתנה</span><input type="checkbox" class="sw" name="ret" role="switch" aria-labelledby="retl" ${x.ret?'checked':''}></div>
+ <div id="retbox" ${x.ret?'':'hidden'}><label>כמה הבאנו להם (₪)</label><input class="in" name="retA" type="number" inputmode="decimal" min="0" value="${x.retA??''}"><label>איזה אירוע ומתי (לא חובה)</label><input class="in" name="retE" placeholder="למשל: חתונה, 2027" value="${esc(x.retE||'')}"></div>
  <p class="mut" id="err" style="color:var(--bad);margin-top:8px"></p><div class="acts"><button class="btn">שמירה</button>${isNew?'':'<button type="button" class="btn del" id="del">מחיקה</button>'}</div></form>`);
  const done=()=>{save();close();render();if(after)after()};
+ $('#f').elements.ret.onchange=e=>$('#retbox').hidden=!e.target.checked;
  $('#f').onsubmit=e=>{e.preventDefault();const f=e.target.elements,n=clean(f.n.value),a=+f.a.value;
   if(!n||!(a>=0)){$('#err').textContent='צריך למלא שם, וסכום תקין אם יש.';return}
-  const o={n,a:f.a.value===''?null:a,c:f.c.value===''?null:+f.c.value,m:f.m.value,g:clean(f.g.value)||'אחר',note:clean(f.note.value)};
+  const o={n,a:f.a.value===''?null:a,c:f.c.value===''?null:+f.c.value,m:f.m.value,g:clean(f.g.value)||'אחר',note:clean(f.note.value),ret:f.ret.checked,retA:f.ret.checked&&f.retA.value!==''?Math.max(0,+f.retA.value):null,retE:f.ret.checked?clean(f.retE.value):''};
   if(isNew)S.gifts.push({id:uid(),man:true,...o});else{if(!x.src)x.src=snap({...x,c:people(x)},'gifts');Object.assign(x,o)}done()};
  if(!isNew)armDelete($('#del'),()=>{forget('gifts',x);S.gifts=S.gifts.filter(y=>y!==x);done()})}
 
@@ -463,15 +488,15 @@ function extract(sheets){let gifts=null,exp=null;
    exp=(exp||[]).concat(body.filter(ok).map(r=>{const st=clean(r[s]),dv=clean(r[dp]),raw=clean(r[a]),lead=raw.match(/^[\d,.]+/),amt=num(lead?lead[0]:raw),dn=num(dv);
     const status=/לא|טרם/.test(st)?'לא שולם':/שולם|כן|✓/.test(st)||/^שולם/.test(dv)?'שולם':/מקדמה|חלקי/.test(st)||dn>0?'מקדמה':'לא שולם';
     return{id:uid(),n:clean(r[v]),k:clean(r[k]),a:amt>=0?amt:null,d:dn>0?dn:null,s:status,note:clean(r[find(/הער/)])||(lead?clean(raw.slice(lead[0].length)):(amt>=0?'':raw))}}));break}
-  if(n>=0&&a>=0){const m=find(/איך|אמצעי|תשלום|שילם/),g=find(/קטגוריה|קבוצה|משפחה|צד/),note=find(/הער/),c=find(/כמות|מגיעים|נפשות/);
-   const l=body.filter(ok).map(r=>({id:uid(),n:clean(r[n]),a:clean(r[a])===''?null:num(r[a]),c:c>=0&&clean(r[c])!==''&&num(r[c])>=0?num(r[c]):null,m:clean(r[m])||'לא צוין',g:clean(r[g])||'אחר',note:clean(r[note])}));if(l.length)gifts=(gifts||[]).concat(l);break}}}
+  if(n>=0&&a>=0){const m=find(/איך|אמצעי|תשלום|שילם/),g=find(/קטגוריה|קבוצה|משפחה|צד/),note=find(/הער/),c=find(/כמות|מגיעים|נפשות/),rt=find(/^החזרנו/),ra=find(/שהחזרנו/),re_=find(/^אירוע/);
+   const l=body.filter(ok).map(r=>({id:uid(),n:clean(r[n]),a:clean(r[a])===''?null:num(r[a]),c:c>=0&&clean(r[c])!==''&&num(r[c])>=0?num(r[c]):null,m:clean(r[m])||'לא צוין',g:clean(r[g])||'אחר',note:clean(r[note]),ret:/^(כן|true|✓)/.test(clean(r[rt]))?true:null,retA:ra>=0&&clean(r[ra])!==''&&num(r[ra])>=0?num(r[ra]):null,retE:clean(r[re_])||null}));if(l.length)gifts=(gifts||[]).concat(l);break}}}
  return {gifts:gifts&&gifts.length?gifts:null,exp:exp&&exp.length?exp:null}}
 const nk=s=>clean(s).replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
-const FIELDS={gifts:[['n','שם'],['a','סכום'],['m','תשלום'],['g','קבוצה'],['note','הערה'],['c','מגיעים']],exp:[['n','שם'],['a','סכום'],['d','מקדמה'],['s','סטטוס'],['k','קטגוריה'],['note','הערה']]};
+const FIELDS={gifts:[['n','שם'],['a','סכום'],['m','תשלום'],['g','קבוצה'],['note','הערה'],['c','מגיעים'],['ret','החזרנו'],['retA','סכום שהחזרנו'],['retE','אירוע']],exp:[['n','שם'],['a','סכום'],['d','מקדמה'],['s','סטטוס'],['k','קטגוריה'],['note','הערה']]};
 const snap=(x,kind)=>Object.fromEntries(FIELDS[kind].map(([f])=>[f,x[f]??null]));
 /* a value the file does not really carry never overwrites what is in the app */
 const blank=(f,v,base)=>v==null||v===''||(f==='m'&&v==='לא צוין')||(f==='g'&&v==='אחר')||(f==='s'&&v==='לא שולם'&&!base);
-const same=(f,a,b)=>(f==='a'||f==='c'||f==='d')?(a==null||a===''?b==null||b==='':b!=null&&b!==''&&+a===+b):f==='m'?method(a||'לא צוין')===method(b||'לא צוין'):nk(a??'')===nk(b??'');
+const same=(f,a,b)=>(f==='a'||f==='c'||f==='d'||f==='retA')?(a==null||a===''?b==null||b==='':b!=null&&b!==''&&+a===+b):f==='m'?method(a||'לא צוין')===method(b||'לא צוין'):nk(a??'')===nk(b??'');
 function plan(kind,incoming){const cur=S[kind],used=new Set,add=[],upd=[],touch=[];let kept=0;
  const gone=(S.del&&S.del[kind])||[];
  for(const r of incoming){const key=nk(r.n);const c=cur.filter(x=>!used.has(x)&&nk((x.src&&x.src.n)||x.n)===key).concat(cur.filter(x=>!used.has(x)&&x.src&&nk(x.src.n)!==key&&nk(x.n)===key));
@@ -487,7 +512,7 @@ function plan(kind,incoming){const cur=S[kind],used=new Set,add=[],upd=[],touch=
  return {add,upd,touch,kept,extra:cur.length-used.size,same:used.size-upd.length}}
 function preview(r){const m=$('#msg');if(!r.gifts&&!r.exp){m.textContent='לא נמצאו עמודות מתאימות. צריך שורת כותרות עם "שם" ו"סכום" (אורחים), או "ספק" ו"סכום" (הוצאות).';return}
  const P=['gifts','exp'].filter(k=>r[k]).map(k=>({k,...plan(k,r[k])}));
- const val=(f,v)=>v==null||v===''?'ריק':(f==='a'||f==='d')?nis(v):esc(v);
+ const val=(f,v)=>v==null||v===''?'ריק':(f==='a'||f==='d'||f==='retA')?nis(v):v===true?'כן':esc(v);
  const row=(id,on,title,sub)=>`<label class="chg"><input type="checkbox" data-c="${id}" ${on?'checked':''}><span><b>${title}</b><small>${sub}</small></span></label>`;
  m.innerHTML=P.map((p,i)=>`<div class="card" style="margin-top:8px"><h2 style="margin:0 0 4px">${p.k==='gifts'?'מתנות':'הוצאות'}</h2><p style="margin:0 0 6px">${p.add.length} חדשות · ${p.upd.length} עם שינויים · ${p.same} ללא שינוי${p.extra?` · ${p.extra} רק באפליקציה (נשארות)`:''}</p>
   ${p.upd.map((u,j)=>u.ch.map((c,n)=>row(`${i}.u.${j}.${n}`,c.on,esc(u.x.n),`${c.label}: ${val(c.f,c.from)} ← ${val(c.f,c.to)}${c.edited?' · ערכת ידנית':''}`)).join('')).join('')}
@@ -512,7 +537,7 @@ function makeXlsx(){const X=v=>esc(String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1
  const col=i=>String.fromCharCode(65+i);
  const ws=(rows,widths)=>`<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,y)=>`<row r="${y+1}">${r.map((v,x)=>v==null||v===''?'':typeof v==='number'?`<c r="${col(x)}${y+1}"><v>${v}</v></c>`:`<c r="${col(x)}${y+1}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`;
  const n=v=>v==null||v===''?null:+v;
- const sheets=[['מתנות',ws([['שם האורח','סכום','איך שילם','קטגוריה','הערות','כמות מגיעים'],...S.gifts.map(x=>[x.n,n(x.a),x.m,x.g,x.note,people(x)])],[24,12,16,24,30,14])]];
+ const sheets=[['מתנות',ws([['שם האורח','סכום','איך שילם','קטגוריה','הערות','כמות מגיעים','החזרנו','סכום שהחזרנו','אירוע שלהם'],...S.gifts.map(x=>[x.n,n(x.a),x.m,x.g,x.note,people(x),x.ret?'כן':'',n(x.retA),x.retE])],[24,12,16,24,30,14,10,16,20])]];
  if(S.exp.length)sheets.push(['הוצאות',ws([['ספק','קטגוריה','סכום','מקדמה','סטטוס','הערות'],...S.exp.map(x=>[x.n,x.k,n(x.a),n(x.d),x.s,x.note])],[24,20,12,12,12,30])]);
  const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',H='<?xml version="1.0" encoding="UTF-8"?>',T='application/vnd.openxmlformats-officedocument.spreadsheetml.';
  return zip([['[Content_Types].xml',`${H}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${T}worksheet+xml"/>`).join('')}</Types>`],
@@ -524,10 +549,10 @@ async function exportXlsx(){const d=new Date(),name=`wedding-${d.getFullYear()}-
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- sheet('הגדרות ונתונים',`<button class="row list" id="dc" style="margin-bottom:14px"><span class="m">מסמכים</span><span class="chev">❮</span></button><h2>עדכון נתונים</h2><label class="drop" id="drop"><b>בחירת קובץ</b>או גרירה לכאן · Excel (xlsx) / CSV<input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt,.json"></label>
+ sheet('הגדרות ונתונים',`<div class="swrow lockrow"><span id="pl">נעילה בקוד גישה</span><input type="checkbox" class="sw" id="pinsw" role="switch" aria-labelledby="pl" ${pinGet()?'checked':''}></div><p class="mut" style="margin:4px 4px 14px">מסך נעילה בכניסה. הוא מסתיר את הנתונים ממי שמחזיק בטלפון, ולא מצפין אותם.</p><button class="row list" id="dc" style="margin-bottom:14px"><span class="m">מסמכים</span><span class="chev">❮</span></button><h2>עדכון נתונים</h2><label class="drop" id="drop"><b>בחירת קובץ</b>או גרירה לכאן · Excel (xlsx) / CSV<input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt,.json"></label>
  <label>או הדבקת טבלה (כולל שורת כותרות)</label><textarea class="in" id="paste" rows="4" placeholder="ספק&#9;סכום&#9;סטטוס"></textarea><div class="acts"><button class="btn sec" id="rd">קריאת הטבלה</button></div><div id="msg" class="mut" style="margin-top:8px"></div>
  <h2 style="margin-top:20px">ייצוא</h2><div class="acts" style="margin-top:0"><button class="btn" id="xl">הורדת אקסל מעודכן</button></div>
- <p class="mut" style="margin-top:8px">גרסה 0341-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
+ <p class="mut" style="margin-top:8px">גרסה 0344-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
  ${typeof restore==='function'?`<h2 style="margin-top:20px">סנכרון בין אייפון לאייפד</h2><div class="acts" style="margin-top:0"><button class="btn" id="cb">העתקת גיבוי</button></div><textarea class="in" id="pb" rows="3" dir="ltr" placeholder="כאן מדביקים את הגיבוי מהמכשיר השני" style="margin-top:8px"></textarea><div class="acts"><button class="btn sec" id="rb">שחזור מהטקסט</button></div><p class="mut" style="margin-top:6px">מתנות והוצאות בלבד. מסמכים עוברים בקובץ הגיבוי.</p>`:''}
  <div class="acts"><button class="btn del" id="rs">מחיקת כל הנתונים</button></div>
  <p class="mut" style="margin-top:12px">${saved?'השינויים נשמרים בדפדפן הזה בלבד, ולא מסתנכרנים בין מכשירים.':'הדפדפן לא מאפשר שמירה כרגע, ושינויים יאבדו בסגירה.'}</p>`);
@@ -536,6 +561,7 @@ function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
    preview(extract(sheets))}catch(err){$('#msg').textContent='לא הצלחתי לקרוא את הקובץ: '+err.message}};
  $('#file').onchange=e=>load(e.target.files[0]);const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');load(e.dataTransfer.files[0])};
  $('#xl').onclick=exportXlsx;
+ $('#pinsw').onchange=e=>{const on=e.target.checked;e.target.checked=!on;lockScreen(on?'set':'off',ok=>{if(ok)e.target.checked=on})};
  if($('#cb')){$('#cb').onclick=async e=>{const b=e.target,t=JSON.stringify({app:'wedding',v:1,S});try{await navigator.clipboard.writeText(t);b.textContent='הגיבוי הועתק ✓'}catch(_){$('#pb').value=t;$('#pb').select();b.textContent='מסומן בתיבה, אפשר להעתיק'}};
   $('#rb').onclick=async()=>{const t=$('#pb').value.trim();await restore({text:async()=>t});$('#msg').scrollIntoView({block:'center'})}}
  $('#rd').onclick=()=>preview(extract([parseText($('#paste').value)]));
@@ -589,6 +615,39 @@ function drawSide(){const i=SIDES.findIndex(s=>s[0]===F.side);$('#side').style.d
 function render(){drawSide();$('#nav').innerHTML=TABS.map(([id,l,p])=>`<button data-t="${id}" class="${tab===id?'on':''}"><svg viewBox="0 0 24 24">${p[1]}</svg>${l}</button>`).join('');
  $('#nav').style.setProperty('--i',Math.max(0,TABS.findIndex(t=>t[0]===tab)));
  if(tab==='dash')dash();else if(tab==='more'){analysis();$('#main').insertAdjacentHTML('afterbegin','<button class="back" id="back">‹ חזרה לדשבורד</button>');$('#back').onclick=()=>go('dash')}else if(tab==='guests')guests();else if(tab==='exp')expenses();else if(tab==='docs')docs();else{$('#main').innerHTML=groupCards();bindGroups()}}
+const PIN='wedding-pin';
+const pinGet=()=>{try{return JSON.parse(localStorage.getItem(PIN))}catch(e){return null}};
+const pinHash=async(code,salt)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+code)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+let fails=0,waitUntil=0;
+function lockScreen(mode,done){ /* mode: unlock | set | off */
+ document.querySelector('#lock')?.remove();
+ const el=document.createElement('div');el.id='lock';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','קוד גישה');
+ el.innerHTML=`<p id="lt"></p><div class="pdots"><i></i><i></i><i></i><i></i></div><p id="le" role="alert"></p><div class="pad" dir="ltr">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button type="button" data-k="${k}" ${k==='⌫'?'class="del" aria-label="מחיקה"':''}>${k}</button>`).join('')}</div><button type="button" class="lnk" id="lc">${mode==='unlock'?'שכחתי את הקוד':'ביטול'}</button>`;
+ document.body.appendChild(el);document.documentElement.classList.add('locked');document.activeElement?.blur();
+ let code='',first='',busy=false,armed=false;const q=s=>el.querySelector(s);
+ q('#lt').textContent=mode==='set'?'בחרו קוד בן 4 ספרות':mode==='off'?'הקוד הנוכחי':'הזינו קוד גישה';
+ const paint=()=>el.querySelectorAll('.pdots i').forEach((d,i)=>d.classList.toggle('on',i<code.length));
+ const end=ok=>{el.remove();removeEventListener('keydown',keys);document.documentElement.classList.remove('locked');if(done)done(ok)};
+ const wrong=msg=>{code='';paint();q('#le').textContent=msg;const d=q('.pdots');d.classList.remove('shake');d.getBoundingClientRect();d.classList.add('shake')};
+ const check=async()=>{busy=true;
+  if(mode==='set'){if(!first){first=code;code='';paint();q('#lt').textContent='שוב, לאימות';q('#le').textContent=''}
+   else if(code===first){const s=String(uid());localStorage.setItem(PIN,JSON.stringify({s,h:await pinHash(code,s)}));end(true)}
+   else{first='';q('#lt').textContent='בחרו קוד בן 4 ספרות';wrong('הקודים לא זהים')}}
+  else{const p=pinGet();if(!p||await pinHash(code,p.s)===p.h){fails=0;if(mode==='off')localStorage.removeItem(PIN);end(true)}
+   else{if(++fails>=5){fails=0;waitUntil=Date.now()+30000;wrong('יותר מדי ניסיונות. המתינו חצי דקה')}else wrong('קוד שגוי')}}
+  busy=false};
+ const press=k=>{if(busy)return;if(Date.now()<waitUntil){wrong('המתינו עוד מעט');return}
+  if(k==='⌫')code=code.slice(0,-1);else if(code.length<4)code+=k;paint();if(code.length===4)setTimeout(check,120)};
+ const keys=e=>{if(!el.isConnected)return removeEventListener('keydown',keys);if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫')};
+ addEventListener('keydown',keys);
+ q('.pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)};
+ q('#lc').onclick=async e=>{if(mode!=='unlock')return end(false);
+  if(!armed){armed=true;e.target.textContent='לחיצה נוספת תמחק את כל הנתונים באפליקציה';return}
+  localStorage.removeItem(KEY);localStorage.removeItem(PIN);try{indexedDB.deleteDatabase('wedding-docs')}catch(_){}location.reload()};}
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(!pinGet())return;
+ if(document.hidden){if(!document.querySelector('#lock')){hiddenAt=Date.now();lockScreen('unlock')}}
+ else if(hiddenAt&&Date.now()-hiddenAt<60000){document.querySelector('#lock')?.remove();document.documentElement.classList.remove('locked');hiddenAt=0}else hiddenAt=0});
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
 $('#setB').onclick=actions;
 function actions(){$('#modal').innerHTML=`<div class="asheet" role="dialog" aria-modal="true" aria-label="פעולות"><div class="agroup"><button id="aImp">ייבוא קובץ אקסל (מיזוג נתונים)</button><button id="aExp">ייצוא קובץ אקסל מעודכן</button><button id="aPdf">דוח סיכום PDF</button><button id="aAud">בדיקת תקינות נתונים</button><button id="aMore">מסמכים, גיבוי והגדרות</button></div><div class="agroup"><button id="aNo">ביטול</button></div></div>`;
@@ -604,7 +663,7 @@ function lookup(start){sheet('כמה להביא לאירוע?',`<div class="sear
  const inp=$('#lq'),draw=()=>{const words=clean(inp.value).split(' ').map(nk).filter(Boolean),box=$('#lr');
   if(!words.length){box.innerHTML='<p class="mut" style="text-align:center;margin-top:24px">מקלידים שם, ורואים כמה הביאו לנו.</p>';return}
   const l=S.gifts.filter(x=>words.every(w=>nk(x.n).includes(w))).sort((a,b)=>a.n.localeCompare(b.n,'he'));
-  box.innerHTML=l.slice(0,30).map(x=>{const n=people(x),v=+x.a||0;return `<button class="card look" data-id="${x.id}"><span class="top"><b>${esc(x.n)}</b><small>${esc(x.g)}</small></span><span class="amt">${has$(x)?nis(v):'לא רשום סכום'}</span><span class="nums">${n===0?'לא הגיעו':`${n===1?'אדם אחד':n+' אנשים'}${has$(x)?` · <strong>${nis(v/n)} לאדם</strong>`:''}`}</span>${n>0&&!countKnown(x)?'<small class="hint">מספר האנשים לא רשום, חושב כאחד. לחיצה לתיקון</small>':''}</button>`}).join('')||'<p class="mut" style="text-align:center;margin-top:24px">לא נמצא אורח בשם הזה.</p>';
+  box.innerHTML=l.slice(0,30).map(x=>{const n=people(x),v=+x.a||0;return `<button class="card look" data-id="${x.id}"><span class="top"><b>${esc(x.n)}</b><small>${esc(x.g)}</small></span><span class="amt">${has$(x)?nis(v):'לא רשום סכום'}</span><span class="nums">${n===0?'לא הגיעו':`${n===1?'אדם אחד':n+' אנשים'}${has$(x)?` · <strong>${nis(v/n)} לאדם</strong>`:''}`}</span>${n>0&&!countKnown(x)?'<small class="hint">מספר האנשים לא רשום, חושב כאחד. לחיצה לתיקון</small>':''}${x.ret?`<span class="back2">✓ החזרנו${x.retA!=null?' '+nis(x.retA):''}${x.retE?' · '+esc(x.retE):''}</span>`:''}</button>`}).join('')||'<p class="mut" style="text-align:center;margin-top:24px">לא נמצא אורח בשם הזה.</p>';
   bindRows2(box,()=>lookup(inp.value))};
  inp.oninput=draw;draw();inp.focus()}
 const bindRows2=(el,after)=>el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>editGift(S.gifts.find(x=>x.id==b.dataset.id),after));
@@ -651,10 +710,11 @@ function quick(kind){kind==='exp'?editExp():editGift();
  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>quick(b.dataset.q))}
 $('#addB').onclick=()=>quick(tab==='exp'?'exp':'gift');
 $('#themeB').onclick=()=>{S.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';save();applyTheme()};
+if(pinGet())lockScreen('unlock');
 applyTheme();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
-const BUILD='20261215034133';
+const BUILD='20261215034412';
 async function checkVersion(){try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
  if(/^\d{14}$/.test(v)&&v!==BUILD&&!$('#modal').innerHTML&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);await fetch('index.html',{cache:'reload'});location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});checkVersion();
