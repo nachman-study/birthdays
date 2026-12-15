@@ -312,6 +312,34 @@ html.veil :is(.wrap,nav,#modal){filter:blur(22px)}
 header{position:sticky;top:0;z-index:8;margin:0 -16px 8px;padding:calc(8px + env(safe-area-inset-top)) 16px 6px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 header h1{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .sumbar{top:calc(env(safe-area-inset-top) + 52px)}
+
+:root{--rst:#d70015}:root[data-theme=dark]{--rst:#ff453a}
+.sheet>div.ios{background:var(--bg)}
+.ios .sh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:10px;min-height:44px}
+.ios .sh h2{font-size:17px;font-weight:600;text-align:center;margin:0}
+.ios .nb{display:flex}.ios .nb.e{justify-content:flex-end}
+.ios .nbtn{color:var(--acc);font-size:17px;display:flex;align-items:center;gap:4px;min-height:44px;padding:0 4px}.ios .nbtn.b{font-weight:600}
+svg.chv.bk{transform:scaleX(-1);stroke:var(--acc);width:9px}
+.ig{background:var(--card);border-radius:12px;overflow:hidden;margin:0 0 20px}
+.ig .ir{position:relative;display:flex;align-items:center;gap:12px;width:100%;height:44px;min-height:44px;padding:0 12px;font-size:17px;color:var(--ink);text-align:start;margin:0}
+.ig .ir+.ir::before{content:'';position:absolute;top:0;inset-inline-start:52px;inset-inline-end:0;border-top:.5px solid var(--sep)}
+.ig .ir.fld::before{inset-inline-start:12px}
+.ig .ir .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ig .ir .v{color:var(--txt2);font-size:17px}
+.ig button.ir:active{background:rgba(120,120,128,.2)}
+.ig .ir.red{justify-content:center;color:var(--rst);font-weight:400}
+.badge{min-width:22px;height:22px;border-radius:11px;background:#d70015;color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.igf{margin:-12px 16px 20px;font-size:13px;color:var(--txt2)}.igf.c{text-align:center;margin-top:0}
+.igf .lnk{color:var(--acc);font-size:13px;padding:0}
+.gdot{width:28px;height:28px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.15)}
+.gin{width:100%;font-size:17px;background:none;border:0;color:var(--ink);height:44px;padding:0}
+.sw9{display:flex;justify-content:space-between;padding:12px 14px}
+.sw9 button{width:30px;height:30px;border-radius:50%;flex:none;position:relative}
+.sw9 button.on::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2.5px solid var(--ink);opacity:.85}
+#ialert{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+#ialert .abox{width:270px;border-radius:14px;overflow:hidden;background:rgba(250,250,252,.92);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);animation:aup .2s ease}
+:root[data-theme=dark] #ialert .abox{background:rgba(44,44,46,.94)}
+#ialert .atx{padding:18px 16px 16px;text-align:center}#ialert b{font-size:17px;font-weight:600;display:block}#ialert p{font-size:13px;margin-top:4px;color:var(--ink)}
+#ialert .abt{display:flex;border-top:.5px solid var(--sep)}#ialert .abt button{flex:1;height:44px;font-size:17px;color:var(--acc)}#ialert .abt button+button{border-inline-start:.5px solid var(--sep);font-weight:600}#ialert .abt button.bad{color:var(--rst)}
 </style>
 <div class="wrap">
 <header><div class="hrow"><h1 id="ttl" role="button" aria-label="חזרה לראש העמוד">מתנות החתונה</h1><div class="acts-top"><button class="ib" id="addB" aria-label="הוספה מהירה"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v9M7.5 12h9"/></svg></button><button class="ib" id="setB" aria-label="ייבוא אקסל, גיבוי ומסמכים"><svg viewBox="0 0 24 24"><path d="M12 14.500V3M8.500 6.500L12 3l3.500 3.500M8.500 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.500"/></svg></button><button class="ib" id="gearB" aria-label="הגדרות"><svg viewBox="0 0 24 24"><path d="M10.03 4.66L10.61 2.10L13.39 2.10L13.97 4.66L15.80 5.42L18.02 4.01L19.99 5.98L18.58 8.20L19.34 10.03L21.90 10.61L21.90 13.39L19.34 13.97L18.58 15.80L19.99 18.02L18.02 19.99L15.80 18.58L13.97 19.34L13.39 21.90L10.61 21.90L10.03 19.34L8.20 18.58L5.98 19.99L4.01 18.02L5.42 15.80L4.66 13.97L2.10 13.39L2.10 10.61L4.66 10.03L5.42 8.20L4.01 5.98L5.98 4.01L8.20 5.42Z"/><circle cx="12" cy="12" r="3.3"/></svg></button></div></div><p>הסיכום שלנו</p></header>
@@ -337,7 +365,7 @@ if(!S||!Array.isArray(S.gifts))S=seed();
 S=safeState(S);
 /* anything loaded from storage or a backup file is coerced to plain numbers */
 function safeState(o){const n=v=>v==null||v===''||!isFinite(+v)?null:+v,list=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').map((x,i)=>{x.id=n(x.id)||Date.now()+i;x.n=String(x.n??'');for(const k of ['a','c','d','retA'])if(k in x)x[k]=n(x[k]);return x});
- o.gifts=list(o.gifts);o.exp=list(o.exp);for(const k of ['meal','def'])if(k in o)o[k]=n(o[k]);if(o.theme!=='light'&&o.theme!=='dark')o.theme=null;return o}
+ o.gifts=list(o.gifts);o.exp=list(o.exp);for(const k of ['meal','def'])if(k in o)o[k]=n(o[k]);if(o.theme!=='light'&&o.theme!=='dark')o.theme=null;{const g={};if(o.gcol&&typeof o.gcol==='object')for(const k in o.gcol)if(/^#[0-9a-f]{6}$/i.test(o.gcol[k]))g[k]=o.gcol[k];o.gcol=g}return o}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saved=true}catch(e){saved=false}}
 const uid=()=>Date.now()+Math.floor(Math.random()*1e6);
 let tab='dash', q='', fg='', sort='desc', F={side:'',g:'',m:'',r:-1,miss:false}, shown=40;
@@ -357,7 +385,7 @@ function applyTheme(){const r=document.documentElement;r.dataset.theme=S.theme||
 function groups(){const m=new Map;S.gifts.forEach(x=>{const k=x.g||'ללא קבוצה';if(!m.has(k))m.set(k,[]);m.get(k).push(x)});
  return [...m].map(([name,list])=>({name,list,total:sum(list)})).sort((a,b)=>b.total-a.total)}
 /* color follows the group, not its rank */
-function color(name){const all=[...ORDER,...groups().map(g=>g.name).filter(n=>!ORDER.includes(n)).sort()];const i=all.indexOf(name);return i>=0&&i<9?`var(--c${i+1})`:'#8e8e93'}
+function color(name){const cc=S.gcol&&S.gcol[name];if(cc&&/^#[0-9a-f]{6}$/i.test(cc))return cc;const all=[...ORDER,...groups().map(g=>g.name).filter(n=>!ORDER.includes(n)).sort()];const i=all.indexOf(name);return i>=0&&i<9?`var(--c${i+1})`:'#8e8e93'}
 const side=g=>/כלה/.test(g)?'צד הכלה':/חתן/.test(g)?'צד החתן':'אחר / משותף';
 const method=m=>/צ.?ק|שיק|המחאה/.test(m)?'צ׳ק':/מזומן/.test(m)?'מזומן':/ביט|bit|העברה|פייבוקס|paybox/i.test(m)?'ביט / העברה':/אשראי/.test(m)?'אשראי':(m&&m!=='לא צוין'?m:'לא צוין');
 const tally=(list,key)=>{const o={};list.forEach(x=>{const k=key(x);o[k]=(o[k]||0)+(+x.a||0)});return Object.entries(o).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])};
@@ -651,7 +679,7 @@ function settings(){const q1=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  sheet('גיבוי ונתונים',`<button class="row list" id="dc" style="margin-bottom:14px"><span class="m">מסמכים</span><span class="chev">❮</span></button><h2>עדכון נתונים</h2><label class="drop" id="drop"><b>בחירת קובץ</b>או גרירה לכאן · Excel (xlsx) / CSV<input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt,.json"></label>
  <label>או הדבקת טבלה (כולל שורת כותרות)</label><textarea class="in" id="paste" rows="4" placeholder="ספק&#9;סכום&#9;סטטוס"></textarea><div class="acts"><button class="btn sec" id="rd">קריאת הטבלה</button></div><div id="msg" class="mut" style="margin-top:8px"></div>
  <h2 style="margin-top:20px">ייצוא</h2><div class="acts" style="margin-top:0"><button class="btn" id="xl">הורדת אקסל מעודכן</button></div>
- <p class="mut" style="margin-top:8px">גרסה 0958-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
+ <p class="mut" style="margin-top:8px">גרסה 1002-1512</p><h2 style="margin-top:20px">גיבוי</h2><div class="acts" style="margin:0 0 8px"><button class="btn" id="bk" disabled>מכין גיבוי...</button></div><p class="mut" style="margin-bottom:8px">לשחזור בוחרים את קובץ הגיבוי ב״בחירת קובץ״ למעלה.</p><div class="acts" style="margin-top:0"><button class="btn sec" id="cg">העתקת המתנות</button><button class="btn sec" id="ce">העתקת ההוצאות</button></div>
  ${typeof restore==='function'?`<h2 style="margin-top:20px">סנכרון בין אייפון לאייפד</h2><div class="acts" style="margin-top:0"><button class="btn" id="cb">העתקת גיבוי</button></div><textarea class="in" id="pb" rows="3" dir="ltr" placeholder="כאן מדביקים את הגיבוי מהמכשיר השני" style="margin-top:8px"></textarea><div class="acts"><button class="btn sec" id="rb">שחזור מהטקסט</button></div><p class="mut" style="margin-top:6px">מתנות והוצאות בלבד. מסמכים עוברים בקובץ הגיבוי.</p>`:''}
  <div class="acts"><button class="btn del" id="rs">מחיקת כל הנתונים</button></div>
  <p class="mut" style="margin-top:12px">${saved?'השינויים נשמרים בדפדפן הזה בלבד, ולא מסתנכרנים בין מכשירים.':'הדפדפן לא מאפשר שמירה כרגע, ושינויים יאבדו בסגירה.'}</p>`);
@@ -816,24 +844,57 @@ $('#gearB').onclick=()=>prefs();
 matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>{if(!S.theme)applyTheme()});
 const GI={gear:'M12 8.500a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7zM12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100',
  lock:'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z',down:'M12 4v11M7.500 11L12 15.500L16.500 11M5 20h14',up:'M12 15V4M7.500 8L12 3.500L16.500 8M5 20h14',doc:'M7 3h7l4 4v14H7zM14 3v4h4',check:'M4.500 12.500l5 5L19.500 7',folder:'M3 7h6l2 2h10v10H3z',cloud:'M7 18a4.500 4.500 0 0 1 0-9a6 6 0 0 1 11.400 1.500A3.800 3.800 0 0 1 17.500 18z'};
-function prefs(){const cur=S.theme||'auto',last=store(BK);
- const row=(id,color,icon,label,val)=>`<button class="srow" id="${id}">${ic(color,GI[icon])}<span class="t">${label}</span><span class="v">${val||''}</span>${CHEV}</button>`;
- sheet('הגדרות',`<h3 class="sgh">תצוגה ובהירות</h3><div class="sgroup"><div class="looks" role="radiogroup" aria-label="מראה">${[['light','בהיר'],['dark','כהה'],['auto','אוטומטי']].map(([v,l])=>`<button role="radio" aria-checked="${cur===v}" data-look="${v}"><i class="phone ${v}"><u></u><u></u><u></u></i><span>${l}</span><em class="radio ${cur===v?'on':''}"></em></button>`).join('')}</div></div>
- <h3 class="sgh">פרטיות</h3><div class="sgroup"><label class="srow">${ic('#34c759',GI.lock)}<span class="t" id="pl">נעילה בקוד גישה</span><input type="checkbox" class="sw" id="pinsw" role="switch" aria-labelledby="pl" ${pinGet()?'checked':''}></label></div><p class="sgf">מסך נעילה בכניסה וטשטוש כשיוצאים מהאפליקציה. הקוד לא מצפין את הנתונים.</p>
- <h3 class="sgh">נתונים</h3><div class="sgroup">${row('pImp','#007aff','down','ייבוא אקסל')}${row('pXl','#34c759','up','ייצוא אקסל')}${row('pPdf','#ff3b30','doc','דוח סיכום PDF')}${row('pAud','#ff9500','check','בדיקת תקינות',(n=>n?n+' לבדיקה':'')(new Set(findings().flatMap(f=>f[2])).size))}</div>
- <div class="sgroup">${row('pData','#5856d6','cloud','גיבוי וסנכרון',last?new Date(last).toLocaleDateString('he-IL'):'לא בוצע')}${typeof docs==='function'?row('pDocs','#8e8e93','folder','מסמכים'):''}</div>
- <p class="sgf" id="pinfo">הנתונים נשמרים רק במכשיר הזה.${typeof BUILD!=='undefined'?` גרסה ${BUILD.slice(8,10)}${BUILD.slice(10,12)}-${BUILD.slice(6,8)}${BUILD.slice(4,6)}`:''}</p>`);
+Object.assign(GI,{moon:'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z',people:'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM3 19c0-3 2.700-5 6-5s6 2 6 5M16 5.500a3 3 0 0 1 0 5.500M18 14c2 .6 3 2.200 3 5',share:'M12 15V4M7.500 8L12 3.500L16.500 8M6 12H5v9h14v-9h-1',copy:'M9 9h11v11H9zM5 15V4h11',warn:'M12 4l9 16H3zM12 10v4.500M12 17.200v.1'});
+const GCOL=['#007AFF','#34C759','#FF9500','#FF3B30','#AF52DE','#5AC8FA','#FFCC00','#FF2D55','#8E8E93'];
+const isDarkNow=()=>S.theme==='dark'||(!S.theme&&matchMedia('(prefers-color-scheme:dark)').matches);
+function navSheet(title,html,back){sheet(title,html);const h=$('.sh');
+ h.innerHTML=`<span class="nb">${back?'<button type="button" id="bk" class="nbtn"><svg class="chv bk" viewBox="0 0 8 14" aria-hidden="true"><path d="M6.500 1.500L1.500 7l5 5.500"/></svg>'+back[0]+'</button>':''}</span><h2>${title}</h2><span class="nb e"><button type="button" id="dn" class="nbtn b">סיום</button></span>`;
+ $('#dn').onclick=close;if(back)$('#bk').onclick=back[1];$('.sheet>div').classList.add('ios')}
+function iosAlert(title,msg,okLabel,fn){document.querySelector('#ialert')?.remove();const el=document.createElement('div');el.id='ialert';el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');
+ el.innerHTML=`<div class="abox"><div class="atx"><b>${esc(title)}</b><p>${esc(msg)}</p></div><div class="abt"><button type="button" id="ano">ביטול</button><button type="button" id="aok" class="bad">${esc(okLabel)}</button></div></div>`;
+ document.body.appendChild(el);const end=()=>el.remove();$('#ano').onclick=end;$('#aok').onclick=()=>{end();fn()}}
+const irow=(id,c,icon,label,val,bad)=>`<button class="ir" id="${id}">${ic(c,GI[icon])}<span class="t">${label}</span>${bad?`<span class="badge" aria-label="${bad} לבדיקה">${bad}</span>`:''}${val?`<span class="v">${val}</span>`:''}${CHEV}</button>`;
+function prefs(){const dark=isDarkNow(),pin=!!pinGet(),nBad=new Set(findings().flatMap(f=>f[2])).size;
+ navSheet('הגדרות',`
+ <div class="ig"><label class="ir">${ic('#AF52DE',GI.moon)}<span class="t" id="dl">מצב לילה</span><input type="checkbox" class="sw" id="dsw" role="switch" aria-labelledby="dl" ${dark?'checked':''}></label>
+ <label class="ir">${ic('#007AFF',GI.lock)}<span class="t" id="pl">נעילת פרטיות (קוד PIN)</span><input type="checkbox" class="sw" id="pinsw" role="switch" aria-labelledby="pl" ${pin?'checked':''}></label>${pin?irow('pChg','#007AFF','lock','שינוי קוד בן 4 ספרות'):''}</div>
+ <p class="igf">${S.theme?'המראה נקבע ידנית. <button type="button" id="dauto" class="lnk">חזרה לאוטומטי</button>':'כרגע המראה עוקב אחרי המכשיר.'} הקוד מסתיר את המסך, אבל לא מצפין את הנתונים.</p>
+ <div class="ig">${irow('pGrp','#FF9500','people','ניהול ואיחוד קבוצות')}${irow('pAud','#FFCC00','warn','בדיקת תקינות נתונים','',nBad)}</div>
+ <div class="ig">${irow('pImp','#34C759','down','ייבוא אקסל מעודכן (מיזוג חכם)')}${irow('pXl','#32ADE6','up','ייצוא לאקסל / סיכום PDF')}${irow('pData','#8E8E93','copy','העתקת גיבוי בין מכשירים')}${typeof docs==='function'?irow('pDocs','#5856D6','folder','מסמכים'):''}</div>
+ <div class="ig"><button class="ir red" id="pRst">איפוס כל הנתונים</button></div>
+ <p class="igf c" id="pinfo">הנתונים נשמרים רק במכשיר הזה.${typeof BUILD!=='undefined'?` גרסה ${BUILD.slice(8,10)}${BUILD.slice(10,12)}-${BUILD.slice(6,8)}${BUILD.slice(4,6)}`:''}</p>`);
  navigator.storage?.persisted?.().then(p=>{const e=$('#pinfo');if(e&&p)e.insertAdjacentText('beforeend',' · אחסון קבוע פעיל')});
- document.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>{S.theme=b.dataset.look==='auto'?null:b.dataset.look;save();applyTheme();prefs()});
- $('#pinsw').onchange=e=>{const on=e.target.checked;e.target.checked=!on;lockScreen(on?'set':'off',ok=>{if(ok)e.target.checked=on})};
- $('#pImp').onclick=()=>{close();settings();$('#file').click()};$('#pXl').onclick=exportXlsx;$('#pPdf').onclick=exportPdf;$('#pAud').onclick=audit;$('#pData').onclick=()=>{close();settings()};
- if($('#pDocs'))$('#pDocs').onclick=()=>go('docs')}
+ $('#dsw').onchange=e=>{S.theme=e.target.checked?'dark':'light';save();applyTheme();haptic();prefs()};
+ if($('#dauto'))$('#dauto').onclick=()=>{S.theme=null;save();applyTheme();prefs()};
+ $('#pinsw').onchange=e=>{const on=e.target.checked;e.target.checked=!on;lockScreen(on?'set':'off',ok=>{if(ok)prefs()})};
+ if($('#pChg'))$('#pChg').onclick=()=>lockScreen('unlock',ok=>{if(ok)lockScreen('set',()=>prefs())});
+ $('#pGrp').onclick=()=>manageGroups();
+ $('#pAud').onclick=audit;
+ $('#pImp').onclick=()=>{close();settings();$('#file').click()};
+ $('#pXl').onclick=()=>{$('#modal').innerHTML=`<div class="asheet" role="dialog" aria-modal="true" aria-label="ייצוא"><div class="agroup"><button id="eX">ייצוא קובץ אקסל</button><button id="eP">שמירת סיכום PDF</button></div><div class="agroup"><button id="eN">ביטול</button></div></div>`;
+  $('.asheet').onclick=e=>{if(e.target.classList.contains('asheet'))prefs()};$('#eN').onclick=prefs;$('#eX').onclick=()=>{close();exportXlsx()};$('#eP').onclick=()=>{close();exportPdf()}};
+ $('#pData').onclick=()=>{close();settings()};
+ if($('#pDocs'))$('#pDocs').onclick=()=>go('docs');
+ $('#pRst').onclick=()=>iosAlert('למחוק את כל הנתונים?','כל המתנות וההוצאות יימחקו ממכשיר זה. מומלץ לשמור גיבוי קודם. אפשר לבטל מיד אחרי המחיקה.','מחיקה',()=>{const before=JSON.stringify(S),{theme}=S;S=safeState({gifts:[],exp:[],theme});save();close();render();undoToast(before)})}
+function manageGroups(){const gs=groups().sort((a,b)=>b.total-a.total);
+ navSheet('ניהול קבוצות',`<div class="ig">${gs.map((g,i)=>`<button class="ir" data-gi="${i}"><span class="gdot" style="background:${color(g.name)}"></span><span class="t">${esc(g.name)}</span><span class="v">${g.list.length}</span>${CHEV}</button>`).join('')||'<p class="igf c">אין עדיין קבוצות.</p>'}</div><p class="igf">לשינוי שם, צבע או איחוד עם קבוצה אחרת. כדי שקבוצה תישאר בצד הנכון, השאירו בשמה את המילה כלה או חתן.</p>`,['הגדרות',prefs]);
+ document.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>editGroup(gs[+b.dataset.gi].name))}
+function editGroup(name){const cur=color(name),others=groups().map(g=>g.name).filter(n=>n!==name),hex=GCOL.find(c=>c.toLowerCase()===String(cur).toLowerCase());
+ navSheet(esc(name),`<div class="ig"><div class="ir fld"><input class="gin" id="gn" value="${esc(name)}" maxlength="40" aria-label="שם הקבוצה"></div></div>
+ <h3 class="sgh">צבע</h3><div class="ig"><div class="sw9" role="radiogroup" aria-label="צבע">${GCOL.map(c=>`<button type="button" role="radio" aria-checked="${c===hex}" data-c="${c}" style="background:${c}" class="${c===hex?'on':''}" aria-label="${c}"></button>`).join('')}</div></div>
+ <div class="ig"><button class="ir" id="gSave"><span class="t" style="color:var(--acc);font-weight:600">שמירה</span></button></div>
+ ${others.length?`<h3 class="sgh">איחוד</h3><div class="ig"><div class="ir fld"><select class="gin" id="gm" aria-label="איחוד עם">${others.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div><button class="ir red" id="gMerge">איחוד לתוך הקבוצה שנבחרה</button></div><p class="igf">כל האורחים מ־${esc(name)} יעברו לקבוצה שנבחרה.</p>`:''}`,['קבוצות',manageGroups]);
+ let pick=hex||null;document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pick=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});haptic()});
+ const move=(to)=>{const before=JSON.stringify(S);S.gifts.forEach(x=>{if((x.g||'ללא קבוצה')===name)x.g=to});return before};
+ $('#gSave').onclick=()=>{const to=$('#gn').value.trim().slice(0,40)||name;if(to!==name&&others.includes(to)){$('#gn').value=name;return iosAlert('השם כבר קיים','כדי לאחד שתי קבוצות, השתמשו באפשרות "איחוד" למטה.','הבנתי',()=>{})}
+  const before=move(to);S.gcol=S.gcol||{};const old=S.gcol[name];delete S.gcol[name];if(pick)S.gcol[to]=pick;else if(old&&to!==name&&!pick)S.gcol[to]=old;save();render();manageGroups();undoToast(before)};
+ if($('#gMerge'))$('#gMerge').onclick=()=>{const to=$('#gm').value;iosAlert(`לאחד את ${name}?`,`כל האורחים יעברו אל ${to}. אפשר לבטל מיד אחרי האיחוד.`,'איחוד',()=>{const before=move(to);if(S.gcol)delete S.gcol[name];save();render();manageGroups();undoToast(before)})}}
 $('#ttl').onclick=()=>{const r=matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:0,behavior:r?'auto':'smooth'});try{haptic&&haptic()}catch(e){}};
 if(pinGet())lockScreen('unlock');
 applyTheme();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 navigator.storage?.persist?.();
-const BUILD='20261215095843';
+const BUILD='20261215100211';
 async function checkVersion(){try{const v=(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
  if(/^\d{14}$/.test(v)&&v!==BUILD&&!$('#modal').innerHTML&&sessionStorage.getItem('tried')!==v){sessionStorage.setItem('tried',v);await fetch('index.html',{cache:'reload'});location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});checkVersion();
